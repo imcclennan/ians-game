@@ -20,8 +20,7 @@ night every player privately promises how many **audiences** they will win, then
 that number _exactly_: overshooting is punished as surely as falling short. A season is **twelve
 nights**; whoever holds the most favour at the end wins.
 
-> A hand is a **night**. A promise is a **pledge**. A trick is an **audience**. The trump suit is
-> the **sway**. Points are **favour**. The dealer is the **steward**.
+> A hand is a **night**. A promise is a **pledge**. A trick is an **audience**. The suit is the **kind** while the trump suit holds **sway**. Points are **favour**. The dealer is the **steward**.
 
 # 2. The deck
 
@@ -30,18 +29,16 @@ The highest rank is the most influential, rank 1 the least.
 
 ::: errand-values
 
-The four kinds do not share a ranking ladder. Each holds fifteen cards, but each has its own set 
-of ranks: the Assassins sit at the top and the Fools at the bottom, the Merchants alone run the 
+The four kinds are not built the same. Each holds fifteen cards, but each has its own set 
+of ranks: the Assassins fight for the top rank and the Fools congregate at the bottom, the Merchants run the 
 whole range, and the Lovers exist in pairs.
 
 ::: composition
 
-Rank decides an audience **only between agents of the same kind**, so the four ranges say nothing
-about which kind beats which. Cards of one kind and rank are **identical in play**; the pips beside 
+Rank decides an audience **only between agents of the same kind**, there is no ordering of kinds. Cards of the same kind and rank are **identical in play**; the pips beside 
 the rank say how many of that agent the deck holds.
 
-An agent's **kind** decides what it promises on an errand (4); its **rank** decides whether it wins
-an audience (5). The two never interact.
+In bidding, an agent's **kind** decides what it promises on an errand (4) and it's rank is ignored; In play, its **rank** decides whether it wins an audience (5), based on the kind led.
 
 # 3. Seating, the deal, and the course of a night
 
@@ -51,8 +48,8 @@ Four players sit in a fixed order; play and the deal go **clockwise**. One playe
 1. The steward deals **{{handSize}} cards** to each player.
 2. Each player sends **{{bidCardsWord}} agents** out on errands, face down. Their kinds are that
    player's pledge (4).
-3. The player to the steward's left opens the first of **{{tricks}} audiences**. Answer in kind
-   where you can; the highest of the opening kind takes it, unless the ruling kind was played (5).
+3. The player to the steward's left opens the first of **{{tricks}} audiences**. Players must answer in kind
+   where they can; the highest of the opening kind takes it, unless the kind holding sway was played (5).
 4. If more than one winning card of the same kind and rank is played, the last one takes it (5).
 5. Errands are revealed; favour is scored (6).
 6. The number of pledges kept sets the sway for the next night (7).
@@ -83,15 +80,14 @@ Play goes clockwise. Each player must **answer in kind** -- play a card of the s
 that opened the audience -- if they hold one. A player holding none may play anything.
 
 The audience is won by the **highest-ranked card of the opening kind**, unless a card of the
-**ruling kind** (7) was played, in which case the highest of those wins instead. A card of neither
-kind can never win, whatever its rank.
+**ruling kind** (7) was played, in which case the highest of those wins instead. 
 
 **Equal ranks.** Because the deck holds some ranks more than once (2), two agents of the same
 kind can meet on the same rank. The audience then goes to **whichever was played last** -- the
 later word is the one the court remembers. A card that cannot be beaten can still be matched, and a
 player sitting after you needs only to equal it.
 
-The winner opens the next. {{tricks}} audiences are played.
+The winner opens the next audience. {{tricks}} audiences are played.
 
 # 6. Winning favour
 
@@ -112,19 +108,18 @@ At the end of the night each player compares the audiences they won against the 
 # 7. Who holds sway
 
 One kind may **hold sway** for a night, outranking every other kind when audiences are decided (5).
-No player chooses it: it follows from how the _previous_ night went. The first night of a season is
-always **No Sway**. Counted from pledges kept **exactly**, and known to everyone before pledges are
-made.
+It follows from how the _previous_ night went, counted from pledges kept **exactly**, and known to everyone before pledges are
+made. The first night of a season is
+always **No Sway**. 
 
 ::: sway-table
 
 # 8. Winning the season
 
 A season is exactly **twelve nights**. There is no target score and no early finish: the court sits
-twelve times and then rises. The twelfth is **Twelfth Night**, the feast of misrule; the
-stewardship will have passed three full times round the table.
+twelve times and then rises. The stewardship will have passed three full times round the table.
 
-The player with the most favour after Twelfth Night wins. Level totals are decided, in order, by:
+The player with the most favour after Twelfth Night wins. In case of a tie, the winner is decided, in order, by:
 more favour won on Twelfth Night; then the higher pledge that night; then the higher combined rank
 of the {{bidCardsWord}} errands sent that night.
 
