@@ -4,7 +4,9 @@ subtitle: The Fool's Court &mdash; optional. Section 9 of the rules, in full.
 meta: {{whispers}} words &middot; {{boons}} boons<br>{{burdens}} burdens
 runner: The Whispers
 section: 9
-section-title: The Whispers in full
+section-title: The Whispers
+section2: 10
+section2-title: The Whispers in full
 side1-runner: The rule, and {{sideAWords}} of the {{whispers}} words &middot; the rest overleaf
 side2-title: The Whispers
 side2-subtitle: The remaining {{sideBWords}} words &middot; &#10022; a burden

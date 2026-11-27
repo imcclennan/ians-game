@@ -38,7 +38,7 @@ whole range, and the Lovers exist in pairs.
 Rank decides an audience **only between agents of the same kind**, there is no ordering of kinds. Cards of the same kind and rank are **identical in play**; the pips beside 
 the rank say how many of that agent the deck holds.
 
-In bidding, an agent's **kind** decides what it promises on an errand (4) and it's rank is ignored; In play, its **rank** decides whether it wins an audience (5), based on the kind led.
+In bidding, an agent's **kind** decides what it promises on an errand (4) and its rank is ignored; in play, its **rank** decides whether it wins an audience (5), based on the kind led.
 
 # 3. Seating, the deal, and the course of a night
 
@@ -116,8 +116,7 @@ always **No Sway**.
 
 # 8. Winning the season
 
-A season is exactly **twelve nights**. There is no target score and no early finish: the court sits
-twelve times and then rises. The stewardship will have passed three full times round the table.
+A season is exactly **twelve nights**, the last of them **Twelfth Night**. The stewardship will have passed three full times round the table.
 
 The player with the most favour after Twelfth Night wins. In case of a tie, the winner is decided, in order, by:
 more favour won on Twelfth Night; then the higher pledge that night; then the higher combined rank

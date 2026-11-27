@@ -2,3 +2,6 @@ node_modules/
 .DS_Store
 Thumbs.db
 *.log
+
+# Built sheets. The PDFs that matter are copied into "print/printing files".
+print/out/

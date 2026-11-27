@@ -11,15 +11,21 @@ const fs = require('fs');
 const path = require('path');
 const { build } = require('./content');
 
-require('../../js/cards.js');
-require('../../js/rules.js');
-require('../../js/whispers.js');
-require('../../js/rulebook.js');
+require('../js/cards.js');
+require('../js/rules.js');
+require('../js/whispers.js');
+require('../js/rulebook.js');
 const app = globalThis.Rulebook.sections();
 
-// the printed sections, read back out of the two sources
+// The sources that carry numbered rule sections, and all the sources that
+// carry cross-references. The scoring leaf repeats two sections rather than
+// owning any, so its (n) references are checked and its headings are not.
+const NUMBERED = ['rules.md', 'whispers.md'];
+const SOURCES = ['rules.md', 'whispers.md', 'scoring.md'];
+
+// the printed sections, read back out of the sources
 const printed = [];
-for (const file of ['rules.md', 'whispers.md']) {
+for (const file of NUMBERED) {
   const src = fs.readFileSync(path.join(__dirname, file), 'utf8');
   for (const m of src.matchAll(/^#\s+(\d+)\.\s+(.+?)\s*(\{optional\})?\s*$/gm)) {
     printed.push({ n: Number(m[1]), title: m[2], file });
@@ -49,7 +55,7 @@ for (let i = 0; i < most; i++) {
 // every (n) printed on a sheet must land on a section that exists
 const numbers = new Set(printed.map((p) => p.n));
 console.log('\ncross-references');
-for (const file of ['rules.md', 'whispers.md']) {
+for (const file of SOURCES) {
   const src = fs.readFileSync(path.join(__dirname, file), 'utf8');
   const refs = [...new Set([...src.matchAll(/\((\d+)\)/g)].map((m) => Number(m[1])))]
     .sort((a, b) => a - b);

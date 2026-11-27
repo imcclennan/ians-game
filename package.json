@@ -5,7 +5,9 @@
   "private": true,
   "scripts": {
     "start": "node serve.js",
-    "test": "node test/rules.test.js"
+    "test": "node test/rules.test.js",
+    "sheets": "cd print && node rulesheet.js && node check-numbering.js && node fit.js",
+    "pdf": "cd print && node rulesheet.js && node check-numbering.js && node fit.js && node mksheets.js"
   },
   "license": "MIT"
 }

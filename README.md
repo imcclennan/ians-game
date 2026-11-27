@@ -38,6 +38,7 @@ favour when it ends has the monarch's ear for the year.
 | a **night** | a hand |
 | a **pledge** | a bid |
 | an **audience** | a trick |
+| the **kind** | the suit |
 | the **sway** | the trump suit |
 | **favour** | points |
 | the **steward** | the dealer |
@@ -65,8 +66,9 @@ each kind is known by its own mark, printed on its own face, in its own ink.
 | **Merchant** | a balance | 1 | pale gold, in antique gold |
 | **Fool** | a cap and bells | −1 | pale lilac, in plum |
 
-**The four kinds do not share a ranking ladder.** Each holds fifteen cards, but each has its own
-set of ranks, and its own crowding:
+**The four kinds are not built the same.** Each holds fifteen cards, but each has its own set of
+ranks, and its own crowding: the Assassins fight for the top rank and the Fools congregate at the
+bottom, the Merchants run the whole range, and the Lovers exist in pairs.
 
 | Agent | How the kind is arranged | Why |
 | --- | --- | --- |
@@ -75,12 +77,13 @@ set of ranks, and its own crowding:
 | **Merchants** | 1 to 15, one of each | The ledger settles it. Nobody shares a rung, and each knows to the penny who stands above them. |
 | **Fools** | 5×1, 4×2, 3×3, 2×4, 5 | Anyone may call themselves a fool, so the low rungs are packed and the ladder is short. At the top there is one. |
 
-Rank only ever decides an audience **inside** a kind, so an Assassin's 11 and a Fool's 1 are each
-simply the lowest card of their own kind. Cards of the same kind and rank are **identical in play**
-and carry only a count of how many the deck holds, printed beside the rank.
+Rank decides an audience **only between agents of the same kind** — there is no ordering of kinds,
+so an Assassin's 11 and a Fool's 1 are each simply the lowest card of their own kind. Cards of the
+same kind and rank are **identical in play** and carry only a count of how many the deck holds,
+printed beside the rank.
 
-An agent's **kind** is what it promises on an errand. An agent's **rank** is whether it wins an
-audience. The two are used at different times and never interact.
+In bidding, an agent's **kind** decides what it promises on an errand and its rank is ignored. In
+play, its **rank** decides whether it wins an audience, against the kind that was led.
 
 ## Making a pledge
 
@@ -111,8 +114,8 @@ available and cannot be kept. Nothing forbids it.
 
 - The noble to the steward's left opens, playing any card.
 - Play goes clockwise. You **must answer in kind** if you hold one. Holding none, play anything.
-- The **highest of the opening kind** takes the audience — unless a card of the **ruling kind** was
-  played, in which case the highest of those does.
+- The **highest of the opening kind** takes the audience — unless a card of the **kind holding
+  sway** was played, in which case the highest of those does.
 - A card of neither kind can never win, whatever its rank.
 - **Equal ranks:** two agents of the same kind can meet on the same rank. The audience goes to
   **whichever was played last** — the later word is the one the court remembers.
@@ -134,6 +137,10 @@ still be *matched*: where a rank is struck five times, holding one of them prove
 Pledged 2, won 2 → 1 + 4 = **5**. Pledged 4, won 3 → 4 − 2 = **2**. Pledged 2, won 4 → 2 − 4 =
 **−2**. Four Fools out, won nothing → **8**. Four Fools out, won 2 → **−4**.
 
+The whole of it fits on one side of paper. `fools-court-scoring.pdf` is a table of favour for every
+pledge from 0 to 11 against every number of audiences won from 0 to 11, with the 0/0 cell split
+between the Fool's errand and the hollow promise.
+
 Being wrong costs **2 favour per audience in either direction**, so there is nothing to be had by
 under-promising and overshooting. The only good outcome is the exact one.
 
@@ -144,7 +151,8 @@ less than the smallest kept promise, so it is never worth sending on purpose.
 ## Who holds sway
 
 One kind may **hold sway** for a night, outranking every other kind when audiences are decided. No
-noble chooses it: it follows from how the *previous* night went. The first night of a season is
+noble chooses it: it follows from how the *previous* night went, counted from pledges kept
+**exactly**, and it is known to everyone before pledges are made. The first night of a season is
 always **No Sway**.
 
 | Nobles who kept their pledge | Sway next night |
@@ -165,8 +173,8 @@ A season is exactly **twelve nights**. There is no target score and no early fin
 twelve times and then rises. The twelfth is **Twelfth Night**, the feast of misrule — the
 stewardship will have passed three full times round the table by then.
 
-Level totals break on Twelfth Night, in order: more favour that night, then the higher pledge, then
-the higher combined rank of the four errands.
+In case of a tie, the winner is decided, in order, by: more favour won on Twelfth Night, then the
+higher pledge that night, then the higher combined rank of the four errands sent that night.
 
 > Because the end is fixed and known, the last two or three nights are played differently from the
 > first: a noble behind on favour must gamble, and a noble ahead can afford to promise nothing and
@@ -262,8 +270,11 @@ and the logic files also load under Node, which is how the tests run.
 | [`js/engine.js`](js/engine.js) | The state of the court and the transitions between phases |
 | [`js/ui.js`](js/ui.js) | Rendering and input |
 | [`js/art.js`](js/art.js) | Vector art for the card deck, in tenths of a millimetre |
-| [`js/rulesheet.js`](js/rulesheet.js) | The rules laid out as boxed-game inserts |
-| [`js/check-numbering.js`](js/check-numbering.js) | Checks the printed sheets and the app agree section for section |
+| [`print/content.js`](print/content.js) | Parses the editable sources and builds every table from the game's own data |
+| [`print/rulesheet.js`](print/rulesheet.js) | The rules laid out as boxed-game inserts |
+| [`print/fit.js`](print/fit.js) | Does every side of every leaf fit, and how full is it |
+| [`print/mksheets.js`](print/mksheets.js) | The built sheets as PDFs, with a PNG proof of each side |
+| [`print/check-numbering.js`](print/check-numbering.js) | Checks the printed sheets and the app agree section for section |
 | [`serve.js`](serve.js) | Optional local static server |
 | [`test/selfplay.js`](test/selfplay.js) | Whole seasons played by four computer nobles, for measuring what assertions cannot see |
 
@@ -282,11 +293,30 @@ cards — they pledge by valuing their own hand and play by tracking what has al
 | [`print/whispers.html`](print/whispers.html) | All twenty-two Whispers at tarot size (70 × 120 mm), four to a sheet, plus a sheet of backs |
 | [`print/reference.html`](print/reference.html) | A two-sided A6 reference card: making a pledge on one side, sway and favour on the other |
 
+Three **boxed-game leaves** are built separately, each 8.5″ × 5.5″ and printed on both sides:
+
+| Leaf | What it is |
+| --- | --- |
+| `fools-court-rules.pdf` | Sections 1–8, three columns a side |
+| `fools-court-whispers.pdf` | Sections 9 and 10: the Whisper rule and all twenty-two words |
+| `fools-court-scoring.pdf` | **Favour at a glance** — favour for every pledge against every number of audiences won, with the rule it came from overleaf |
+
+```bash
+cd print
+node rulesheet.js        # sources -> out/rulesheet.html, whispersheet.html, scoresheet.html
+node fit.js              # does every side fit, and how full is it
+node check-numbering.js  # do the sheets and the app agree, section for section
+node mksheets.js         # -> out/*.pdf and a PNG proof of every side
+```
+
 Everything is generated from the same rules files the game runs on, so the printed edition and the
-app cannot disagree. The wording lives in [`print/rules.md`](print/rules.md) and
-[`print/whispers.md`](print/whispers.md); the layout is [`js/rulesheet.js`](js/rulesheet.js).
-Cross-references are checked both ways by [`js/check-numbering.js`](js/check-numbering.js), so a
-player reading the sheet and a player reading the app are never sent to different sections.
+app cannot disagree. The wording lives in [`print/rules.md`](print/rules.md),
+[`print/whispers.md`](print/whispers.md) and [`print/scoring.md`](print/scoring.md), which are
+meant to be edited — see [`print/FORMAT.md`](print/FORMAT.md). Every figure in them is a token
+filled from the game at build time rather than a number typed into prose. The layout is
+[`print/rulesheet.js`](print/rulesheet.js), and cross-references are checked both ways by
+[`print/check-numbering.js`](print/check-numbering.js), so a player reading a sheet and a player
+reading the app are never sent to different sections.
 
 Rendered card images live under `print/printing files/` — sixty agent faces and a back, twenty-two
 Whisper faces and a back, and both reference sides, sized for a print house at 3″ × 5″ with bleed.

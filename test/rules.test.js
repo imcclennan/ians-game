@@ -1203,8 +1203,13 @@ const deckProse = Rulebook.sections().find((section) => section.id === 'rule-dec
 ok('the rulebook prints the deck actually dealt',
   deckProse.indexOf('5&times;15') !== -1 && deckProse.indexOf('5&times;1') !== -1,
   'the composition table should show the crowded ranks');
-ok('and says the kinds do not share a ladder',
-  deckProse.indexOf('do not share a ranking ladder') !== -1);
+// Not the phrasing, which is edited: the claim. A deck whose kinds each have
+// their own ladder is only playable if the prose says rank cannot be compared
+// across kinds, and that sentence has gone missing from an edition before.
+ok('and says the kinds are built differently',
+  deckProse.indexOf('not built the same') !== -1);
+ok('and says rank only decides inside a kind',
+  deckProse.indexOf('only between agents of the same kind') !== -1);
 
 // --- report ----------------------------------------------------------------
 

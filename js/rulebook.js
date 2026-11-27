@@ -125,12 +125,11 @@
         '<p>Favour is awarded for precision, not ambition. Winning more audiences than you ' +
         'promised costs you as surely as winning fewer, so the game is in judging a hand and ' +
         'then steering it to land on the number.</p>' +
-        '<p>A season is <strong>' + Rules.SEASON_LENGTH + ' nights</strong> of court, the last ' +
-        'of them <strong>Twelfth Night</strong>. Whoever holds the most favour when it ends has ' +
-        'the monarch\u2019s ear for the year.</p>' +
+        '<p>A season is <strong>' + Rules.SEASON_LENGTH + ' nights</strong> of court. Whoever ' +
+        'holds the most favour when it ends has the monarch\u2019s ear for the year.</p>' +
         '<p class="rule-note">A hand is a <em>night</em>. A promise is a <em>pledge</em>. A ' +
-        'trick is an <em>audience</em>. The trump suit is the <em>sway</em>. Points are ' +
-        '<em>favour</em>. The dealer is the <em>steward</em>.</p>'
+        'trick is an <em>audience</em>. The suit is the <em>kind</em>, while the trump suit ' +
+        'holds <em>sway</em>. Points are <em>favour</em>. The dealer is the <em>steward</em>.</p>'
     },
     {
       id: 'rule-deck',
@@ -140,18 +139,20 @@
         '<strong>15 of each kind</strong>, ranked from <strong>1 to ' + Cards.HIGHEST_VALUE +
         '</strong>. Rank ' + Cards.HIGHEST_VALUE + ' is the most influential and rank 1 the least.</p>' +
         agentTable() +
-        '<p>The four kinds <strong>do not share a ranking ladder</strong>. Each holds fifteen ' +
+        '<p>The four kinds are <strong>not built the same</strong>. Each holds fifteen ' +
         'cards, but each has its own set of ranks: the ' +
-        'Assassins sit at the top and the Fools at the bottom, the Merchants alone run ' +
-        'the whole range, and the Lovers exist in pairs.</p>' +
+        'Assassins fight for the top rank and the Fools congregate at the bottom, the ' +
+        'Merchants run the whole range, and the Lovers exist in pairs.</p>' +
         compositionTable() +
+        '<p>Rank decides an audience <strong>only between agents of the same kind</strong>; ' +
+        'there is no ordering of kinds.</p>' +
         '<p>Cards of the same kind and rank are <strong>identical in play</strong>. They ' +
         'carry no distinguishing mark beyond a count of how many the deck holds. The only difference '+
         'is that audiences are decided by the order they were played rather than on the ' +
         'cards themselves (section {{rule-play}}).</p>' +
-        '<p>An agent’s <em>kind</em> determines what it is worth when sent out on an errand ' +
-        '(section {{rule-pledge}}). An agent’s <em>rank</em> determines whether it wins an audience ' +
-        '(section {{rule-play}}). The two are used at different times and never interact.</p>'
+        '<p>In bidding, an agent’s <em>kind</em> decides what it promises on an errand ' +
+        '(section {{rule-pledge}}) and its rank is ignored. In play, its <em>rank</em> decides ' +
+        'whether it wins an audience (section {{rule-play}}), against the kind that was led.</p>'
     },
     {
       id: 'rule-deal',
@@ -168,13 +169,12 @@
         'face down. Their kinds are that noble\u2019s pledge; ' +
         'their ranks are irrelevant (section {{rule-pledge}}).</li>' +
         '<li>The noble to the steward\u2019s left opens the first of <strong>' + T +
-        ' audiences</strong>.</li>' +
-        'Nobles answer in kind where they can. The highest of the opening kind takes the ' +
-        'audience, unless the ruling kind was played, in which case the highest of those does ' +
-        '(section {{rule-play}}).</li>' +
+        ' audiences</strong>. Nobles must answer in kind where they can. The highest of the ' +
+        'opening kind takes the audience, unless the kind holding sway was played, in which ' +
+        'case the highest of those does (section {{rule-play}}).</li>' +
         '<li>If more than one card of the same kind and rank is played, the latest one takes ' +
         'precedence (section {{rule-play}}).</li>' +
-        '<li>The winner of each audience opens the next, until every hand is empty.</li>' +
+        '<li>The winner of each audience opens the next.</li>' +
         '<li>Errands are revealed. Favour is scored on the exactness of each ' +
         'pledge (section {{rule-favour}}).</li>' +
         '<li>The number of pledges kept sets the sway for the next night ' +
@@ -190,19 +190,19 @@
       html:
         '<p>Before any card is played, each noble selects <strong>' +
         Rules.BID_CARDS + ' cards</strong> from their hand and places them face down in front of ' +
-        'them. These are that noble <strong>errands</strong>.</p>' +
+        'them. These are that noble’s <strong>errands</strong>.</p>' +
         '<p>A noble’s <strong>pledge</strong> is the sum of the errand ' +
         'values of the four cards sent, by kind. <strong>Rank is disregarded entirely</strong>: a ' +
         'Fool of ' + Cards.ranksOf('C').slice(-1)[0] + ' counts for exactly what a Fool of 1 ' +
         'does, and the highest Assassin in the deck promises no more than the lowest.</p>' +
         (Cards.BID_VALUE.C < 0
           ? '<p>A <strong>Fool is worth −1</strong>: sending one out does not merely promise ' +
-            'nothing, it takes a promise back. A set of errands that comes to <strong>nothing ' +
+            'nothing, it takes a promise back. A set of errands that adds up to <strong>zero ' +
             'or less pledges nothing</strong>: there is no promising the court a negative ' +
             'number of audiences — but how it came to nothing matters when favour is counted.</p>' +
             '<p>A pledge of nothing made by sending <strong>all four errands as Fools</strong> ' +
             'is a <strong>Fool\u2019s errand</strong>. A set that merely ' +
-            'happens to add up to nought or below — two Fools and two Merchants, say — pledges ' +
+            'happens to add up to zero or below — two Fools and two Merchants, say — pledges ' +
             'nothing just the same, but is only a <strong>hollow promise</strong> ' +
             '(section {{rule-favour}}).</p>'
           : '') +
@@ -226,10 +226,9 @@
         'in kind</strong> — that is, play a card of the same kind as the one that opened the ' +
         'audience — if they hold one. A noble holding none may play any card at all.</p>' +
         '<p>The audience is won by the <strong>highest-ranked card of the kind ' +
-        'that opened it</strong>, unless one or more cards of the <strong>ruling kind</strong> ' +
-        '(section {{rule-sway}}) were played, in which case the highest-ranked of those wins instead.</p>' +
-        '<p>A card of neither the opening kind nor the ruling kind can never ' +
-        'win an audience, whatever its rank.</p>' +
+        'that opened it</strong>, unless one or more cards of the <strong>kind holding ' +
+        'sway</strong> (section {{rule-sway}}) were played, in which case the highest-ranked ' +
+        'of those wins instead.</p>' +
         '<p><strong>Equal ranks.</strong> Because the deck contains some ranks more than ' +
         'once (section {{rule-deck}}), two agents of the same kind can meet on the same ' +
         'rank. The audience then goes to <strong>whichever of them was played ' +
@@ -269,11 +268,11 @@
       title: 'Who holds sway',
       html:
         '<p>One kind of agent may <strong>hold sway</strong> for a night, outranking every other ' +
-        'kind when audiences are decided (rule {{rule-play}}). Sway is not chosen by any noble. It is ' +
-        'determined by how the <em>previous</em> night went.</p>' +
+        'kind when audiences are decided (rule {{rule-play}}). Sway is not chosen by any noble. ' +
+        'It follows from how the <em>previous</em> night went, counted from pledges kept ' +
+        '<strong>exactly</strong>, and it is known to everyone before pledges are made.</p>' +
         '<p>The first night of a season is always played at <strong>No Sway</strong>, where no ' +
-        'kind outranks any other. After that, sway passes according to how many of the four nobles ' +
-        'kept their pledge <strong>exactly</strong> on the night before.</p>' +
+        'kind outranks any other.</p>' +
         swayTable() +
         '<p class="rule-note">The ladder runs from the humblest agent to the most dangerous. When ' +
         'the whole court fails, the Fool rules it; when the whole court succeeds, nobody does. ' +
@@ -285,11 +284,8 @@
       title: 'Winning the season',
       html:
         '<p>A season is exactly <strong>' + Rules.SEASON_LENGTH +
-        ' nights</strong> long. There is no target score and no early finish: the court sits ' +
-        'twelve times and then rises.</p>' +
-        '<p>The twelfth and final night is <strong>Twelfth Night</strong>, ' +
-        'the feast of misrule. The stewardship will have passed three full times round the table ' +
-        'by then, so every noble will have been steward exactly three nights.</p>' +
+        ' nights</strong> long, so every noble will have been steward exactly three nights. ' +
+        'The last of them is <strong>Twelfth Night</strong>.</p>' +
         '<p>The noble with the most favour after Twelfth Night wins.</p>' +
         '<p>Should two or more nobles finish level on favour, the season is ' +
         'decided in favour of whichever of them, in order:</p>' +

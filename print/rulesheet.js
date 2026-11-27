@@ -1,19 +1,22 @@
 /*
- * rulesheet.js — the rules as boxed-game inserts: two leaves, each 8.5" x 5.5"
- * and printed on both sides, three columns a side.
+ * rulesheet.js — the rules as boxed-game inserts: three leaves, each 8.5" x 5.5"
+ * and printed on both sides.
  *
- *   out/rulesheet.html    sections 1-9: the game itself
- *   out/whispersheet.html section 9 and the Whispers rule in full
+ *   out/rulesheet.html     sections 1-8: the game itself, three columns a side
+ *   out/whispersheet.html  section 9 and the Whispers rule in full
+ *   out/scoresheet.html    favour for every pledge against every result
  *
- * This file is the layout and nothing else. The wording lives in rules.md and
- * whispers.md, which are meant to be edited; content.js parses them and fills
- * in every count and payout from the game. To change what the sheets say, edit
- * the .md files and run this again — see FORMAT.md.
+ * This file is the layout and nothing else. The wording lives in rules.md,
+ * whispers.md and scoring.md, which are meant to be edited; content.js parses
+ * them and fills in every count and payout from the game. To change what the
+ * sheets say, edit the .md files and run this again — see FORMAT.md.
  *
  * The split is not cosmetic. The Whispers are optional, and a table playing
  * without them should be able to leave their leaf in the box; a table using
  * them needs all 22 words legible rather than crushed into the last column of
- * a sheet that is already full.
+ * a sheet that is already full. The scoring leaf is split off for the opposite
+ * reason: it is the one thing wanted open on the table all night, and the grid
+ * needs the full width of a side, which the rules leaf spends on three columns.
  *
  * Section order and numbering follow js/rulebook.js so the printed sheets and
  * the app's Rules panel agree section for section: the game is 1-8 and the
@@ -22,77 +25,38 @@
  * table whose insert sheet has gone missing must still have a whole game.
  *
  * Every number here is scored or counted by the game rather than typed: the
- * favour table, the worked examples, the deck's composition, the Whisper and
- * burden counts. Each of them has been wrong on a printed sheet at least once.
+ * favour table, the worked examples, the deck's composition, the scoring grid,
+ * the Whisper and burden counts. Each of them has been wrong on a printed
+ * sheet at least once.
  */
 const fs = require('fs');
-const { EMBLEM } = require('./art');
-const WHISPERS = require('./whispers-data');
-
-// The favour table and its worked examples are scored by the game itself. Every
-// one of these numbers has been wrong on a printed sheet at least once.
-require('../../js/cards.js');
-require('../../js/rules.js');
-const { Rules, Cards } = globalThis;
-
-/** A promise with a real minus sign where the kind costs one. */
-const promised = (n) => (n < 0 ? '&minus;' + Math.abs(n) : String(n));
-
-/** How a kind is arranged: its ranks, and where it is struck more than once. */
-const composition = (suit) => Cards.ranksOf(suit).map((rank) => {
-  const n = Cards.copiesOf(suit, rank);
-  return n === 1 ? rank : `<b>${n}&times;</b>${rank}`;
-}).join(', ');
-
-const BURDENS = WHISPERS.filter((w) => w.burden).length;
-const BOONS = WHISPERS.length - BURDENS;
-
-const favour = (n) => (n < 0 ? '&minus;' + Math.abs(n) : '+' + n);
-const example = (bid, won) =>
-  `<div>Pledged ${bid}, won ${won}</div><div class="r">${favour(Rules.scoreHand(bid, won, false))}</div>`;
-const foolsErrandExample = (won) =>
-  `<div>${Rules.FOOLS_ERRAND_SIZE} Fools out, won ${won}</div>` +
-  `<div class="r">${favour(Rules.scoreHand(0, won, true))}</div>`;
+const path = require('path');
 
 const OX = '#4a1524', GOLD = '#8d6a2a', INK = '#20161a', DIM = '#5d4a4f';
-const AGENT_INK = { C: '#492851', D: '#684d0e', H: '#7c241e', S: '#1e2530' };
-
-const em = (suit, px, fill) =>
-  `<svg class="em" viewBox="0 0 100 100" width="${px}" height="${px}" fill="${fill}" stroke="${fill}" ` +
-  `stroke-width="0" stroke-linecap="round" stroke-linejoin="round">${EMBLEM[suit]}</svg>`;
 
 const CROWN = "<path d='M9 56 L13 20 L28 40 L38 11 L50 35 L62 11 L72 40 L87 20 L91 56 Z'/>" +
   "<circle cx='13' cy='16' r='6'/><circle cx='38' cy='7' r='6'/><circle cx='62' cy='7' r='6'/>" +
   "<circle cx='87' cy='16' r='6'/><rect x='7' y='56' width='86' height='12' rx='4'/>";
 
-const agent = (suit, name) =>
-  `<span class="ag">${em(suit, 10, AGENT_INK[suit])}<b>${name}</b></span>`;
-
-const SECTIONS = [
-  { n: 1, id: 'overview', title: 'Overview' },
-  { n: 2, id: 'deck', title: 'The deck' },
-  { n: 3, id: 'night', title: 'Seating and the course of a night' },
-  { n: 4, id: 'whispers', title: 'The Whispers', optional: true },
-  { n: 5, id: 'pledge', title: 'Making a pledge' },
-  { n: 6, id: 'play', title: 'Playing the night' },
-  { n: 7, id: 'favour', title: 'Winning favour' },
-  { n: 8, id: 'sway', title: 'Who holds sway' },
-  { n: 9, id: 'season', title: 'Winning the season' },
-  { n: 10, id: 'whisperlist', title: 'The Whispers in full', optional: true }
-];
-
-// The rules leaf is set from one scale, as the Whispers leaf is. The Whispers
-// section left this leaf and took about a column with it, so the type was
-// raised rather than leave the sheet 70% full. This fails at 1.11.
-// The court, laid under both leaves. Embedded rather than linked because
+// The court, laid under every leaf. Embedded rather than linked because
 // mksheets loads the html from out/ and a relative path out of that directory
 // is one more thing to get wrong. This is by far the faintest plate in the
-// set: it sits under three columns of small text on both sides of a sheet, so
-// anything a reader can actually notice is already too much.
-const GROUND = 'data:image/jpeg;base64,' +
-  fs.readFileSync(require('path').join(__dirname, 'watermarks', 'rules-watermark.jpg'))
-    .toString('base64');
+// set: it sits under small text on both sides of a sheet, so anything a reader
+// can actually notice is already too much. The plate is optional — without it
+// the sheets set on plain stock, which is what a proof is for anyway.
+const GROUND_FILE = path.join(__dirname, 'fools-court-card-source', 'watermarks',
+  'rules-watermark.jpg');
+const GROUND = fs.existsSync(GROUND_FILE)
+  ? 'data:image/jpeg;base64,' + fs.readFileSync(GROUND_FILE).toString('base64')
+  : null;
+if (!GROUND) {
+  console.warn('note: no ' + path.relative(__dirname, GROUND_FILE) +
+    ' — the sheets set on plain stock.');
+}
 
+// The rules leaf is set from one scale, as the other two are. The Whispers
+// section left this leaf and took about a column with it, so the type was
+// raised rather than leave the sheet 70% full. This fails at 1.11.
 const RSCALE = 1.10;
 const rpx = (n) => `${(n * RSCALE).toFixed(2)}px`;
 
@@ -106,7 +70,7 @@ body { font-family: 'Lora', Georgia, serif; color: ${INK}; }
 /* The ground sits in a layer of its own so the second side can be flipped
    without turning the text over with it. */
 .side::before { content: ''; position: absolute; inset: 0; z-index: 0;
-                background: url('${GROUND}') center / cover no-repeat; }
+                ${GROUND ? `background: url('${GROUND}') center / cover no-repeat;` : ''} }
 .side.s2::before { transform: scaleX(-1); }
 .side > * { position: relative; z-index: 1; }
 .side:last-child { page-break-after: auto; }
@@ -136,10 +100,13 @@ body { font-family: 'Lora', Georgia, serif; color: ${INK}; }
 /* type */
 h2 { font-size: ${rpx(9.8)}; margin: ${rpx(6)} 0 ${rpx(2)}; color: ${OX}; font-weight: 700; line-height: 1.16;
      break-after: avoid; display: flex; align-items: baseline; gap: 4px; }
+h2:first-child { margin-top: 0; }
 h2 .n { font-family: 'Carlito', system-ui, sans-serif; font-size: ${rpx(7.6)}; color: ${GOLD}; }
 h2 .opt { font-family: 'Carlito', system-ui, sans-serif; font-size: 6.2px; letter-spacing: .09em;
           text-transform: uppercase; color: ${GOLD}; border: 1px solid #e6d5b6; border-radius: 2px;
           padding: 0 3px; }
+h3 { font-size: ${rpx(8.8)}; margin: ${rpx(4.6)} 0 ${rpx(1.6)}; color: ${OX}; font-weight: 700;
+     line-height: 1.18; break-after: avoid; }
 p { margin: 0 0 ${rpx(2.6)}; font-size: ${rpx(8.5)}; line-height: 1.32; text-align: justify; hyphens: auto; }
 p.first { margin-top: 0; }
 .note { font-size: ${rpx(7.9)}; color: ${DIM}; font-style: italic; line-height: 1.32; }
@@ -148,6 +115,7 @@ li { margin-bottom: ${rpx(1.4)}; }
 b, strong { font-weight: 700; }
 .ag { white-space: nowrap; }
 .ag .em { vertical-align: -0.13em; margin-right: 1.5px; }
+.dim { color: ${DIM}; }
 
 /* contents */
 .toc { border: 1px solid #e6d9c2; border-left: 2.5px solid ${GOLD}; padding: 5px 7px 6px;
@@ -167,6 +135,13 @@ b, strong { font-weight: 700; }
             text-transform: uppercase; color: ${GOLD}; margin-bottom: 3px; }
 .kit ul { list-style: none; padding: 0; margin: 0; font-size: ${rpx(8)}; line-height: 1.38; }
 
+/* a box of last resort: the questions a table actually stops on */
+.dbox { border: 1px solid #e6d9c2; border-top: 2.5px solid ${GOLD}; padding: 5px 7px 2px;
+        margin: ${rpx(4)} 0 ${rpx(3)}; break-inside: avoid; }
+.dbox .lbl { font-family: 'Carlito', system-ui, sans-serif; font-size: 6.6px; letter-spacing: .14em;
+             text-transform: uppercase; color: ${GOLD}; margin-bottom: 3px; }
+.dbox ul { font-size: ${rpx(7.9)}; line-height: 1.28; padding-left: ${rpx(9)}; margin-bottom: ${rpx(2)}; }
+
 /* tables */
 /* A table split across a column break loses its header and reads as two
    unrelated tables, so it moves whole. */
@@ -178,6 +153,7 @@ th { font-family: 'Carlito', system-ui, sans-serif; font-size: 6.6px; letter-spa
 td { padding: 1.5px 3px; border-bottom: 1px solid #efe5d5; vertical-align: top;
      font-variant-numeric: tabular-nums; }
 td.n, th.n { text-align: right; }
+td.left, th.left { text-align: left; }
 tr:last-child td { border-bottom: 0; }
 
 /* examples */
@@ -190,10 +166,10 @@ tr:last-child td { border-bottom: 0; }
 .wl .w { margin-bottom: 1.9px; line-height: 1.27; break-inside: avoid; }
 .wl .w b { color: ${OX}; }
 .wl .w.burden b { color: ${OX}; }
-.wl .w.burden::after { content: " ✦"; color: ${GOLD}; }
 .wgroup { font-family: 'Carlito', system-ui, sans-serif; font-size: 6.6px; letter-spacing: .11em;
           text-transform: uppercase; color: ${GOLD}; margin: 4px 0 1.5px; break-after: avoid; }
 .wgroup:first-child { margin-top: 1px; }
+.wsign { display: none; }
 
 /* The four kinds and the politics of each ladder. A kind is kept whole so its
    name, its ranks and its note never separate across a column break. */
@@ -212,17 +188,11 @@ tr:last-child td { border-bottom: 0; }
       margin: ${rpx(1.6)} 0 0; }
 `;
 
-const P = (t, cls) => `<p${cls ? ` class="${cls}"` : ''}>${t}</p>`;
-const H2 = (t) => `<h3>${t}</h3>`;
-const H = (n, t, opt) => `<h2><span class="n">${n}</span>${t}` +
-  (opt ? `<span class="opt">optional</span>` : '') + `</h2>`;
-
-
-// ------------------------------------------------------------------ layout ---
+// --------------------------------------------------------------- the layout ---
 // The wording and the generated tables both come from content.js. Everything
 // below decides only where they sit on the page.
 // A bad edit should say what is wrong in one line, not bury it in a stack
-// trace. Anything content.js throws is a problem with rules.md or whispers.md.
+// trace. Anything content.js throws is a problem with one of the .md sources.
 let CONTENT;
 try {
   CONTENT = require('./content').build();
@@ -295,12 +265,106 @@ const WCSS = CSS + `
 .wsheet .w .bm { font-style: normal; color: ${GOLD}; margin: 0 0 0 1px; }
 `;
 
+/*
+ * The scoring leaf.
+ *
+ * Side 1 is one column, not three: the grid is 12 pledges against 12 results
+ * and wants the whole width of the side. Side 2 is the rule the grid came
+ * from, set in two columns — the leaf is meant to lie open on the table all
+ * night, so the side a player turns to mid-argument is set larger than the
+ * rules leaf rather than denser.
+ *
+ * The grid's own sizes are worked back from the side: 13 columns across
+ * 7.82in of usable width, 13 rows down 4.34in. Nothing here is a guess that
+ * fit.js cannot catch.
+ */
+// Two scales, because the two sides carry different things. Side 1 is a grid
+// of fixed pixels with a note under it, so its scale only moves the note and
+// the sheet is 97% full either way. Side 2 is all prose and tables, and at the
+// rules leaf's own size it filled three quarters of the box and read as
+// unfinished. It fails at 1.36.
+const S1SCALE = 1.22;
+const S2SCALE = 1.32;
+const s1px = (n) => `${(n * S1SCALE).toFixed(2)}px`;
+const s2px = (n) => `${(n * S2SCALE).toFixed(2)}px`;
+
+const SCSS = CSS + `
+.ssheet.s1 .cols { column-count: 1; height: 4.34in; }
+.ssheet.s2 .cols { column-count: 2; column-fill: balance; }
+.ssheet.s1 .cols p { font-size: ${s1px(8.3)}; }
+.ssheet.s1 .cols p.note { font-size: ${s1px(7.8)}; }
+.ssheet.s2 .cols p { font-size: ${s2px(8.3)}; }
+.ssheet.s2 .cols p.note { font-size: ${s2px(7.8)}; }
+.ssheet.s2 h2 { font-size: ${s2px(9.8)}; }
+.ssheet.s2 h3 { font-size: ${s2px(8.8)}; }
+.ssheet.s2 table { font-size: ${s2px(8.1)}; }
+.ssheet.s2 li { font-size: ${s2px(8.3)}; }
+.ssheet.s2 .ex { font-size: ${s2px(8.1)}; }
+.ssheet.s2 .dbox ul { font-size: ${s2px(7.9)}; }
+
+/* The grid. Fixed layout so all twelve result columns are the same width
+   whatever is in them -- a 12 column that sized itself to "+23" and a 0
+   column that sized itself to "+1" would put the diagonal on a curve. */
+.grid { table-layout: fixed; width: 100%; margin: 2px 0 4px; font-variant-numeric: tabular-nums; }
+.grid th, .grid td { padding: 0; text-align: center; height: 24px; line-height: 1;
+                     border: 0.5px solid #e9dcc4; font-size: 9.6px; }
+.grid th { font-family: 'Lora', Georgia, serif; font-size: 9px; letter-spacing: 0;
+           text-transform: none; color: ${GOLD}; text-align: center;
+           border-bottom: 0.5px solid #e9dcc4; background: #f4ecd9; font-weight: 700; }
+.grid th.axis { width: 58px; }
+/* The corner says which axis is which, so neither margin has to carry a label
+   into the body of the grid. */
+.grid th.corner { background: ${OX}; color: #f7efdd; padding: 2px 4px; }
+.grid th.corner span { display: block; font-family: 'Carlito', system-ui, sans-serif;
+                       font-size: 6.2px; letter-spacing: .08em; text-transform: uppercase;
+                       line-height: 1.5; font-weight: 400; white-space: nowrap; }
+.grid th.corner .cw { text-align: right; }
+.grid th.corner .cb { text-align: left; }
+.grid td { color: ${DIM}; background: #fdfaf1; }
+/* The diagonal is the only outcome worth having, so it is the only thing on
+   the grid that is allowed to be dark. */
+.grid td.kept { background: ${OX}; color: #fdf6e6; font-weight: 700; font-size: 10.4px; }
+.grid td.pos { color: ${INK}; background: #f6f0e0; }
+.grid td.neg { color: #9a8a86; }
+/* 0/0 is the one cell with two answers, and which one depends on what was sent
+   rather than on anything the grid's axes can show. It is split in two and
+   both halves are named in the cell itself: a footnote is the one place a
+   table will not look while it is arguing. */
+.grid td.split { padding: 0; background: #f4ecd9; vertical-align: middle; }
+.grid td.split span { display: block; height: 11.5px; line-height: 11.5px; white-space: nowrap; }
+.grid td.split .fe { border-bottom: 0.5px solid #ddc9a6; }
+.grid td.split b { font-size: 8.6px; color: ${OX}; font-weight: 700; margin-right: 2px; }
+.grid td.split i { font-family: 'Carlito', system-ui, sans-serif; font-style: normal;
+                   font-size: 4.9px; letter-spacing: .04em; text-transform: uppercase;
+                   color: ${GOLD}; }
+
+/* The key under the grid, naming the three kinds of cell by showing them. */
+.key { display: flex; gap: 12px; align-items: center; font-family: 'Carlito', system-ui, sans-serif;
+       font-size: 6.6px; letter-spacing: .09em; text-transform: uppercase; color: ${GOLD};
+       margin: 0 0 5px; }
+.key i { display: inline-block; width: 11px; height: 8px; border: 0.5px solid #e9dcc4;
+         margin-right: 3px; vertical-align: -1px; }
+.key .k1 { background: ${OX}; }
+.key .k2 { background: #f6f0e0; }
+.key .k3 { background: #fdfaf1; }
+.key .k4 { background: #f4ecd9; }
+`;
+
 const page = (title, css, body) => `<!doctype html><html><head><meta charset="utf-8">
 <title>${title}</title><style>${css}</style></head><body>${body}</body></html>`;
 
-fs.mkdirSync('out', { recursive: true });
-fs.writeFileSync('out/rulesheet.html',
-  page("The Fool's Court — rules", CSS, leaf(CONTENT.rules)));
-fs.writeFileSync('out/whispersheet.html',
-  page("The Fool's Court — the Whispers", WCSS, leaf(CONTENT.whispers, 'wsheet')));
-console.log('wrote out/rulesheet.html and out/whispersheet.html');
+const out = path.join(__dirname, 'out');
+fs.mkdirSync(out, { recursive: true });
+
+const SHEETS = [
+  ['rulesheet.html', "The Fool's Court — rules", CSS, leaf(CONTENT.rules)],
+  ['whispersheet.html', "The Fool's Court — the Whispers", WCSS,
+    leaf(CONTENT.whispers, 'wsheet')],
+  ['scoresheet.html', "The Fool's Court — favour at a glance", SCSS,
+    leaf(CONTENT.scoring, 'ssheet')]
+];
+
+for (const [file, title, css, body] of SHEETS) {
+  fs.writeFileSync(path.join(out, file), page(title, css, body));
+  console.log('wrote out/' + file);
+}
