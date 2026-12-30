@@ -367,8 +367,6 @@ const BUILD = {
 };
 
 // ------------------------------------------------------- the errand value ---
-const PALE = '#fbf5e9';
-
 /**
  * A signed number centred on (x,y). The sign is drawn rather than set, so it
  * keeps its weight at index size, and it is always there: +3 cannot be read as
@@ -383,22 +381,13 @@ function signedValue(v, x, y, size, fill, font) {
     { font, size, fill, weight: 700 });
 }
 
-/**
- * What a kind promises on an errand, in an envelope. (x,y) is the top centre.
- * Solid with a pale number; ENVELOPE=outline draws it as a line around one.
- */
+/** What a kind promises on an errand, in an outlined envelope. (x,y) is the top centre. */
 function envelope(suit, x, y, ink, font) {
   const w = 90, h = 84, X = x - w / 2;
-  if (process.env.ENVELOPE === 'outline') {
-    return `<rect x="${X + 2.2}" y="${y + 2.2}" width="${w - 4.4}" height="${h - 4.4}" rx="4" fill="none" stroke="${ink}" stroke-width="4.4"/>` +
-      `<path d="M${X + 4} ${y + 5} L${x} ${y + 30} L${X + w - 4} ${y + 5}" fill="none" ` +
-      `stroke="${ink}" stroke-width="3.4" stroke-linejoin="round"/>` +
-      signedValue(PLEDGE[suit], x - 2, y + 57, 52, ink, font);
-  }
-  return `<rect x="${X}" y="${y}" width="${w}" height="${h}" rx="4" fill="${ink}"/>` +
+  return `<rect x="${X + 2.2}" y="${y + 2.2}" width="${w - 4.4}" height="${h - 4.4}" rx="4" fill="none" stroke="${ink}" stroke-width="4.4"/>` +
     `<path d="M${X + 4} ${y + 5} L${x} ${y + 30} L${X + w - 4} ${y + 5}" fill="none" ` +
-    `stroke="${PALE}" stroke-width="2.6" stroke-linejoin="round" opacity="0.9"/>` +
-    signedValue(PLEDGE[suit], x - 2, y + 58, 52, PALE, font);
+    `stroke="${ink}" stroke-width="3.4" stroke-linejoin="round"/>` +
+    signedValue(PLEDGE[suit], x - 2, y + 57, 52, ink, font);
 }
 
 /**
