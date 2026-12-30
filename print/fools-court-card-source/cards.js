@@ -32,9 +32,7 @@ const BLEED = 31.75;
 
 // The court's mark sits a little above the middle, over its name.
 const MARK_Y = 508;
-// The corner index is drawn at the size it had on the tarot card: it is what a
-// player reads in a fanned hand, so it does not shrink with the card.
-const CORNER = 1.2;
+
 
 /**
  * Wrap inner SVG in a document.
@@ -164,14 +162,13 @@ const BUILD = {
       return faceCommon(card, { bleed, guides: guidesOn, print: printOn }, {
         style: S, defs: S.defs, groundTint: 0.8,
         frame:
-          `<rect x="44" y="44" width="${W - 88}" height="${H - 88}" fill="none" stroke="${ink}" stroke-width="4.5" opacity="0.6"/>` +
-          `<rect x="58" y="58" width="${W - 116}" height="${H - 116}" fill="none" stroke="${ink}" stroke-width="1.2" opacity="0.34"/>` +
+          notched(44, ink, 4.5, 0.6) + notched(58, ink, 1.2, 0.34) +
           [[W - 78, 78], [78, H - 78]]
             .map(([x, y]) => fleuron(x, y, 30, ink, 0.4)).join(''),
         centre:
-          `<ellipse cx="${CX}" cy="${MARK_Y}" rx="152" ry="172" fill="none" stroke="${ink}" stroke-width="2.6" opacity="0.42"/>` +
-          `<ellipse cx="${CX}" cy="${MARK_Y}" rx="139" ry="159" fill="none" stroke="${ink}" stroke-width="1" opacity="0.28"/>` +
-          fleuron(CX, MARK_Y - 172, 24, ink, 0.42) + fleuron(CX, MARK_Y + 172, 24, ink, 0.42)
+          `<ellipse cx="${CX}" cy="${MARK_Y}" rx="172" ry="194" fill="none" stroke="${ink}" stroke-width="2.6" opacity="0.42"/>` +
+          `<ellipse cx="${CX}" cy="${MARK_Y}" rx="158" ry="180" fill="none" stroke="${ink}" stroke-width="1" opacity="0.28"/>` +
+          fleuron(CX, MARK_Y - 194, 24, ink, 0.42) + fleuron(CX, MARK_Y + 194, 24, ink, 0.42)
       });
     }
   },
@@ -383,11 +380,11 @@ function signedValue(v, x, y, size, fill, font) {
 
 /** What a kind promises on an errand, in an outlined envelope. (x,y) is the top centre. */
 function envelope(suit, x, y, ink, font) {
-  const w = 90, h = 84, X = x - w / 2;
+  const w = 94, h = 88, X = x - w / 2;
   return `<rect x="${X + 2.2}" y="${y + 2.2}" width="${w - 4.4}" height="${h - 4.4}" rx="4" fill="none" stroke="${ink}" stroke-width="4.4"/>` +
     `<path d="M${X + 4} ${y + 5} L${x} ${y + 30} L${X + w - 4} ${y + 5}" fill="none" ` +
     `stroke="${ink}" stroke-width="3.4" stroke-linejoin="round"/>` +
-    signedValue(PLEDGE[suit], x - 2, y + 57, 52, ink, font);
+    signedValue(PLEDGE[suit], x - 3, y + 59, 58, ink, font);
 }
 
 /**
@@ -399,10 +396,16 @@ function copyPips(card, ink) {
   let s = '';
   for (let k = 0; k < n; k++) {
     const row = Math.floor(k / 2);
-    s += `<circle cx="${r(165.8 + (k % 2) * 23)}" cy="${r(125.9 + (row - (rows - 1) / 2) * 21.1)}" ` +
-      `r="7.7" fill="${ink}" opacity="0.8"/>`;
+    s += `<circle cx="${r(170 + (k % 2) * 26)}" cy="${r(87 + (row - (rows - 1) / 2) * 24)}" ` +
+      `r="8.6" fill="${ink}" opacity="0.8"/>`;
   }
   return s;
+}
+
+/** A frame that stops short of the two corner indices, so they can sit out at the edge. */
+function notched(m, ink, width, opacity) {
+  const half = `<path d="M230 ${m} L${W - m} ${m} L${W - m} ${H - 325}" fill="none" stroke="${ink}" stroke-width="${width}" opacity="${opacity}"/>`;
+  return half + `<g transform="rotate(180 ${CX} ${CY})">${half}</g>`;
 }
 
 // ------------------------------------------------------------- card faces ---
@@ -421,20 +424,21 @@ function faceCommon(card, opt, cfg) {
   if (cfg.parchment) s += sheet('url(#w-grain)', bleed);
   s += cfg.frame;
   s += cfg.centre || '';
-  s += emblem(card.suit, CX, MARK_Y, 206, cfg.reverseCentre ? '#eee2c6' : ink, cfg.reverseCentre ? 1 : 0.95);
+  s += emblem(card.suit, CX, MARK_Y, 232, cfg.reverseCentre ? '#eee2c6' : ink, cfg.reverseCentre ? 1 : 0.95);
 
-  // Corner indices, top-left and bottom-right: rank, kind, and the errand value.
+  // Corner indices, top-left and bottom-right: rank, errand value, kind. They sit
+  // on the safe line, with the value above the kind, because fifteen or twenty
+  // cards fanned by hand show about 0.4" of each, and less further down.
   // The value lives here and nowhere else, because the corner is the only part
   // of a card that shows in a fanned hand, which is where a pledge is made.
   const corner =
-    text(String(card.rank), 100, 158, { font: S.font, size: 92, fill: ink, weight: 700 }) +
+    text(String(card.rank), 94, 123, { font: S.font, size: 104, fill: ink, weight: 700 }) +
     copyPips(card, ink) +
-    emblem(card.suit, 100, 218, 60, ink, 1) +
-    envelope(card.suit, 106, 264, ink, S.font);
-  const at = `translate(${r(74 - 58 * CORNER)},${r(76 - 84 * CORNER)}) scale(${CORNER})`;
-  s += `<g transform="${at}">${corner}</g><g transform="rotate(180 ${CX} ${CY}) ${at}">${corner}</g>`;
+    envelope(card.suit, 94, 143, ink, S.font) +
+    emblem(card.suit, 94, 270, 64, ink, 1);
+  s += `<g>${corner}</g><g transform="rotate(180 ${CX} ${CY})">${corner}</g>`;
 
-  s += text(ROLE[card.suit].toUpperCase(), CX, 762, { font: S.font, size: 37, fill: ink, spacing: 5, weight: 600 });
+  s += text(ROLE[card.suit].toUpperCase(), CX, 784, { font: S.font, size: 37, fill: ink, spacing: 5, weight: 600 });
   return doc(s, { bleed, print: printOn, defs: cfg.defs, guides: guidesOn });
 }
 

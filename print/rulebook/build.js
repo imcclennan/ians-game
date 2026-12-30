@@ -48,7 +48,7 @@ const fl = (t) => p(t, 'fl');
 const table = (head, rows, cls) => `<table class="${cls || ''}"><tr>${head.map((x) => `<th>${b(x)}</th>`).join('')}</tr>` +
   rows.map((row) => `<tr>${row.map((x) => `<td>${b(x)}</td>`).join('')}</tr>`).join('') + '</table>';
 const em = (suit, cls) => `<svg class="${cls || 'em'}" viewBox="0 0 100 100" fill="${INK[suit]}">${EMBLEM[suit].replace(/'/g, '"')}</svg>`;
-const env = (suit) => `<svg class="env" viewBox="0 0 92 86">${envelope(suit, 46, 1, INK[suit], 'Lora')}</svg>`;
+const env = (suit) => `<svg class="env" viewBox="0 0 96 90">${envelope(suit, 48, 1, INK[suit], 'Lora')}</svg>`;
 const list = (names) => names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1];
 
 const card = (() => {
@@ -126,7 +126,7 @@ const PAGES = [
   p('Agents are ranked by their standing at court, but **rank only compares agents of the same kind**. No kind outranks another, except the kind holding sway.') +
   ul('**Duplicate cards.** Cards of the same kind and rank are identical. The pips beside the rank show how many copies the deck holds.',
     "**Kind and rank.** An agent's kind sets its errand value, printed in the **envelope** in the card's corner. Its rank decides whether it wins an audience.") +
-  `<div class="cor"><div class="cr" style="background-image:url(${card('Assassin', 15)})"></div><div class="cl"><div><b>Rank</b>, with pips for the copies in the deck</div><div><b>Kind</b></div><div><b>Errand value</b>, in the envelope</div></div></div>` +
+  `<div class="cor"><div class="cr" style="background-image:url(${card('Assassin', 15)})"></div><div class="cl"><div><b>Rank</b>, with pips for the copies in the deck</div><div><b>Errand value</b>, in the envelope</div><div><b>Kind</b></div></div></div>` +
   p('Each kind has its own set of ranks:') +
   `<table class="ag">${[['S', 15], ['H', 14], ['D', 15], ['C', 5]].map(([k, top]) =>
     `<tr><td><div class="th" style="background-image:url(${card(Cards.SUIT_ROLE[k], top)})"></div></td><td><b>${NAME[k]}</b><br><span class="rk">${ranks(k)}</span><br>${b(Cards.KIND_NOTE[k])}</td></tr>`).join('')}</table>`,
@@ -260,8 +260,8 @@ td { padding:2.8pt 5pt; border-bottom:.5pt solid #dcc9a0; vertical-align:top; }
 .th { width:.52in; height:.809in; border-radius:3pt; background-size:.578in .867in; background-position:center; } .ag td:first-child { width:.6in; }
 .evs { display:flex; justify-content:space-around; margin:6pt 0 8pt; } .evs div { display:flex; flex-direction:column; align-items:center; gap:3pt; font-weight:700; font-size:9pt; }
 .evs .em { width:19pt; height:19pt; } .env { width:.62in; }
-.cor { display:flex; gap:.2in; align-items:stretch; margin:4pt 0 7pt; } .cr { width:.98in; height:1.31in; border-radius:5pt; background-size:2.3in auto; background-position:-.115in -.115in; }
-.cl { display:flex; flex-direction:column; justify-content:space-around; padding-top:.12in; }
+.cor { display:flex; gap:.2in; align-items:stretch; margin:4pt 0 7pt; } .cr { width:.98in; height:1.05in; border-radius:5pt; background-size:2.3in auto; background-position:-.115in -.115in; }
+.cl { display:flex; flex-direction:column; justify-content:space-between; padding:.165in 0 .16in; }
 .pc th:not(:first-child), .pc td:not(:first-child) { text-align:center; font-weight:600; width:.55in; } .sw td:first-child { font-weight:700; width:46%; }
 .fav td:first-child { width:52%; } .exs td:nth-child(3) { font-weight:700; }
 .wh { font-size:8.3pt; margin-bottom:4pt; } .wh td { padding:2pt 4pt; line-height:1.25; } .wh td:first-child { width:1.12in; } .wh td:last-child { width:.98in; font-style:italic; } .wh th { padding:1.6pt 4pt; }

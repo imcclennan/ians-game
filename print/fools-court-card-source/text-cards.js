@@ -274,8 +274,8 @@ function refFace(title, body, cls) {
 }
 
 function refFront() {
-  const tag = (suit) => `<svg width="${S(100)}" height="${S(93.5)}" viewBox="0 0 92 86">` +
-    `${envelope(suit, 46, 1, INK[suit], "'Lora', serif")}</svg>`;
+  const tag = (suit) => `<svg width="${S(100)}" height="${S(93.5)}" viewBox="0 0 96 90">` +
+    `${envelope(suit, 48, 1, INK[suit], "'Lora', serif")}</svg>`;
   const bullets = [
     '<b>Answer in kind</b> if you can. If not, play anything.',
     'The <b>highest card of the kind led</b> wins.',
