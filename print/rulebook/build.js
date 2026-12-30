@@ -52,7 +52,7 @@ const env = (suit) => `<svg class="env" viewBox="0 0 92 86">${envelope(suit, 46,
 const list = (names) => names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1];
 
 const card = (() => {
-  const dir = path.join(__dirname, '..', 'printing files', 'v3', 'agent-deck-60');
+  const dir = path.join(__dirname, '..', 'printing files', 'v4', 'agent-deck-60');
   const files = fs.readdirSync(dir);
   return (role, rank) => 'data:image/jpeg;base64,' + fs.readFileSync(path.join(dir,
     files.find((f) => f.includes(`_${role}-${String(rank).padStart(2, '0')}`)))).toString('base64');
@@ -70,8 +70,13 @@ if (String(S[5].leaveOut) !== String(S[6].leaveOut) || S[4].leaveOut.length) {
   throw new Error('The Whispers left out by player count have changed; the text on page 8 needs rewriting.');
 }
 if (!COUNTS.every((n) => S[n].nights === 2 * n)) throw new Error('Not every player is steward twice any more; see page 7.');
+// "Removed for 5 or 6 players", for a Whisper that some tables leave in the box.
+function removed(id) {
+  const at = COUNTS.filter((n) => S[n].leaveOut.includes(id));
+  return at.length ? `<br><i class="rm">Removed for ${at.join(' or ')} players</i>` : '';
+}
 const words = (group) => `<h3>${group}</h3>` + table(['Whisper', 'On the card', 'Signed'],
-  GROUPS.filter((w) => w.group === group).map((w) => [`**${w.name}**`, Whispers.BY_ID[w.id].line, w.signed]), 'wh');
+  GROUPS.filter((w) => w.group === group).map((w) => [`**${w.name}**`, Whispers.BY_ID[w.id].line + removed(w.id), w.signed]), 'wh');
 const burdens = Whispers.ALL.filter((w) => w.burden).length, all = Whispers.ALL.length;
 
 function grid() {
@@ -252,14 +257,15 @@ td { padding:2.8pt 5pt; border-bottom:.5pt solid #dcc9a0; vertical-align:top; }
 .terms td:nth-child(odd) { font-weight:700; color:#4a1524; } .terms td { padding:2pt 4pt; }
 .new { background:#f6ead0; border:.7pt solid #b8924a; border-radius:3pt; padding:4.5pt 7pt; } .ex { padding-left:9pt; color:#4d2b32; }
 .em { width:12pt; height:12pt; vertical-align:-2.5pt; } .rk { font-weight:600; color:#8a6420; }
-.th { width:.47in; height:.81in; border-radius:3pt; background-size:.512in .853in; background-position:center; } .ag td:first-child { width:.6in; }
+.th { width:.52in; height:.809in; border-radius:3pt; background-size:.578in .867in; background-position:center; } .ag td:first-child { width:.6in; }
 .evs { display:flex; justify-content:space-around; margin:6pt 0 8pt; } .evs div { display:flex; flex-direction:column; align-items:center; gap:3pt; font-weight:700; font-size:9pt; }
 .evs .em { width:19pt; height:19pt; } .env { width:.62in; }
-.cor { display:flex; gap:.2in; align-items:stretch; margin:4pt 0 7pt; } .cr { width:.98in; height:1.37in; border-radius:5pt; background-size:2.365in auto; background-position:-.098in -.098in; }
+.cor { display:flex; gap:.2in; align-items:stretch; margin:4pt 0 7pt; } .cr { width:.98in; height:1.31in; border-radius:5pt; background-size:2.3in auto; background-position:-.115in -.115in; }
 .cl { display:flex; flex-direction:column; justify-content:space-around; padding-top:.12in; }
 .pc th:not(:first-child), .pc td:not(:first-child) { text-align:center; font-weight:600; width:.55in; } .sw td:first-child { font-weight:700; width:46%; }
 .fav td:first-child { width:52%; } .exs td:nth-child(3) { font-weight:700; }
 .wh { font-size:8.3pt; margin-bottom:4pt; } .wh td { padding:2pt 4pt; line-height:1.25; } .wh td:first-child { width:1.12in; } .wh td:last-child { width:.98in; font-style:italic; } .wh th { padding:1.6pt 4pt; }
+.rm { color:#8a2f1e; font-weight:600; }
 .back { padding:.5in .34in; } .grid { font-size:7pt; table-layout:fixed; } .grid th, .grid td { text-align:center; padding:3.6pt 0; border:.5pt solid #d9c7a0; line-height:1.2; }
 .k { background:#bfdcae; font-weight:700; } .p { background:#f8e7a6; } .n { background:#f3c9c0; } .sm { font-size:8pt; margin-bottom:3pt; }
 .cover { padding:.42in; background:#4a1524; } .cover .fr { height:100%; border:1.6pt solid #d6ad50; outline:.6pt solid #d6ad50; outline-offset:-5pt; text-align:center; color:#f3ead7; padding:.42in .3in; }

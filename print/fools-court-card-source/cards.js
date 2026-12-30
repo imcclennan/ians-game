@@ -1,6 +1,7 @@
 /*
  * cards.js — builds the SVG for every kind of card, in every candidate style.
- * Units are tenths of a millimetre. Trim is 700 x 1200 (70 x 120 mm).
+ * The design box is 700 x 1089, the shape of a 2.25" x 3.5" bridge card;
+ * doc() brings it down to size.
  */
 const A = require('./art');
 const WM = require('./watermark');
@@ -10,8 +11,8 @@ const { emblem, crown, fleuron, text, block, wrap, r, STYLES, ROLE, PLEDGE } = A
 require('../../js/cards.js');
 const GameCards = globalThis.Cards;
 
-const W = 700, H = 1200;
-const CX = 350, CY = 600;
+const W = 700, H = 1089;
+const CX = W / 2, CY = H / 2;
 
 // Repo palette, so the printed cards match the screen game.
 const FACE = { S: '#ccd3de', H: '#f0cdc6', D: '#eeddb0', C: '#ded0e7' };
@@ -21,17 +22,23 @@ const TITLE = 'THE FOOL’S COURT';
 const SUBTITLE = 'A WORD FROM THE COURT';
 const W_TITLE = 'WHISPER';
 
-// PrinterStudio tarot spec, in tenths of a millimetre:
-//   layout with bleed  3.00" x 5.00"   = 762   x 1270
-//   trim (finished)    2.75" x 4.75"   = 698.5 x 1206.5
+// Bridge size, in tenths of a millimetre:
+//   layout with bleed  2.50" x 3.75"   = 635   x 952.5
+//   trim (finished)    2.25" x 3.50"   = 571.5 x 889
 //   bleed              1/8" all round  = 31.75
-const SHEET_W = 762, SHEET_H = 1270;
-const TRIM_W = 698.5, TRIM_H = 1206.5;
+const SHEET_W = 635, SHEET_H = 952.5;
+const TRIM_W = 571.5, TRIM_H = 889;
 const BLEED = 31.75;
+
+// The court's mark sits a little above the middle, over its name.
+const MARK_Y = 508;
+// The corner index is drawn at the size it had on the tarot card: it is what a
+// player reads in a fanned hand, so it does not shrink with the card.
+const CORNER = 1.2;
 
 /**
  * Wrap inner SVG in a document.
- *  - print mode maps the 700 x 1200 design onto the real trim and adds bleed.
+ *  - print mode maps the 700 x 1089 design onto the real trim and adds bleed.
  *  - otherwise it is drawn at design size, for on-screen samples.
  */
 function doc(inner, opts) {
@@ -159,12 +166,12 @@ const BUILD = {
         frame:
           `<rect x="44" y="44" width="${W - 88}" height="${H - 88}" fill="none" stroke="${ink}" stroke-width="4.5" opacity="0.6"/>` +
           `<rect x="58" y="58" width="${W - 116}" height="${H - 116}" fill="none" stroke="${ink}" stroke-width="1.2" opacity="0.34"/>` +
-          [[78, 78], [W - 78, 78], [78, H - 78], [W - 78, H - 78]]
+          [[W - 78, 78], [78, H - 78]]
             .map(([x, y]) => fleuron(x, y, 30, ink, 0.4)).join(''),
         centre:
-          `<ellipse cx="${CX}" cy="540" rx="196" ry="216" fill="none" stroke="${ink}" stroke-width="2.6" opacity="0.42"/>` +
-          `<ellipse cx="${CX}" cy="540" rx="182" ry="202" fill="none" stroke="${ink}" stroke-width="1" opacity="0.28"/>` +
-          fleuron(CX, 324, 26, ink, 0.42) + fleuron(CX, 756, 26, ink, 0.42)
+          `<ellipse cx="${CX}" cy="${MARK_Y}" rx="152" ry="172" fill="none" stroke="${ink}" stroke-width="2.6" opacity="0.42"/>` +
+          `<ellipse cx="${CX}" cy="${MARK_Y}" rx="139" ry="159" fill="none" stroke="${ink}" stroke-width="1" opacity="0.28"/>` +
+          fleuron(CX, MARK_Y - 172, 24, ink, 0.42) + fleuron(CX, MARK_Y + 172, 24, ink, 0.42)
       });
     }
   },
@@ -376,9 +383,18 @@ function signedValue(v, x, y, size, fill, font) {
     { font, size, fill, weight: 700 });
 }
 
-/** What a kind promises on an errand, in an envelope. (x,y) is the top centre. */
+/**
+ * What a kind promises on an errand, in an envelope. (x,y) is the top centre.
+ * Solid with a pale number; ENVELOPE=outline draws it as a line around one.
+ */
 function envelope(suit, x, y, ink, font) {
   const w = 90, h = 84, X = x - w / 2;
+  if (process.env.ENVELOPE === 'outline') {
+    return `<rect x="${X + 2.2}" y="${y + 2.2}" width="${w - 4.4}" height="${h - 4.4}" rx="4" fill="none" stroke="${ink}" stroke-width="4.4"/>` +
+      `<path d="M${X + 4} ${y + 5} L${x} ${y + 30} L${X + w - 4} ${y + 5}" fill="none" ` +
+      `stroke="${ink}" stroke-width="3.4" stroke-linejoin="round"/>` +
+      signedValue(PLEDGE[suit], x - 2, y + 57, 52, ink, font);
+  }
   return `<rect x="${X}" y="${y}" width="${w}" height="${h}" rx="4" fill="${ink}"/>` +
     `<path d="M${X + 4} ${y + 5} L${x} ${y + 30} L${X + w - 4} ${y + 5}" fill="none" ` +
     `stroke="${PALE}" stroke-width="2.6" stroke-linejoin="round" opacity="0.9"/>` +
@@ -416,7 +432,7 @@ function faceCommon(card, opt, cfg) {
   if (cfg.parchment) s += sheet('url(#w-grain)', bleed);
   s += cfg.frame;
   s += cfg.centre || '';
-  s += emblem(card.suit, CX, 540, 262, cfg.reverseCentre ? '#eee2c6' : ink, cfg.reverseCentre ? 1 : 0.95);
+  s += emblem(card.suit, CX, MARK_Y, 206, cfg.reverseCentre ? '#eee2c6' : ink, cfg.reverseCentre ? 1 : 0.95);
 
   // Corner indices, top-left and bottom-right: rank, kind, and the errand value.
   // The value lives here and nowhere else, because the corner is the only part
@@ -426,9 +442,10 @@ function faceCommon(card, opt, cfg) {
     copyPips(card, ink) +
     emblem(card.suit, 100, 218, 60, ink, 1) +
     envelope(card.suit, 106, 264, ink, S.font);
-  s += `<g>${corner}</g><g transform="rotate(180 ${CX} ${CY})">${corner}</g>`;
+  const at = `translate(${r(74 - 58 * CORNER)},${r(76 - 84 * CORNER)}) scale(${CORNER})`;
+  s += `<g transform="${at}">${corner}</g><g transform="rotate(180 ${CX} ${CY}) ${at}">${corner}</g>`;
 
-  s += text(ROLE[card.suit].toUpperCase(), CX, 858, { font: S.font, size: 42, fill: ink, spacing: 7, weight: 600 });
+  s += text(ROLE[card.suit].toUpperCase(), CX, 762, { font: S.font, size: 37, fill: ink, spacing: 5, weight: 600 });
   return doc(s, { bleed, print: printOn, defs: cfg.defs, guides: guidesOn });
 }
 

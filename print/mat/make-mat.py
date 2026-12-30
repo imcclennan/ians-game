@@ -4,7 +4,7 @@
 
 Keeps the scoring track, ring and painting. Changes the last-night marks to one
 for each number of players, the sway panel to five plain boxes, and the ground
-so the painting stays inside the track. Writes the SVG in printing files/v3;
+so the painting stays inside the track. Writes the SVG in printing files/v4;
 render that at 4440 x 3840 for 14.8 x 12.8 in at 300 DPI.
 """
 import os, tempfile
@@ -78,4 +78,4 @@ import subprocess,base64
 subprocess.run(['pyftsubset',str(HERE.parent/'rulebook'/'assets'/'Lora-Italic-Variable.ttf'),'--text=0123456789 players',f'--output-file={TMP}'],check=True)
 _b=base64.b64encode(open(TMP,'rb').read()).decode()
 out=out.replace('MatLora, Lora, Georgia, serif','NightLora, Lora, Georgia, serif').replace('<defs>','<defs><style>@font-face{font-family:"NightLora";font-weight:400 700;font-style:italic;src:url(data:font/ttf;base64,'+_b+')}</style>',1)
-open(HERE.parent/'printing files'/'v3'/'playing-mat'/'fools-court-mat.svg','w').write(out)
+open(HERE.parent/'printing files'/'v4'/'playing-mat'/'fools-court-mat.svg','w').write(out)

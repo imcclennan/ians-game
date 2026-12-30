@@ -18,9 +18,9 @@ const { Cards: GameCards, Rules } = globalThis;
 
 /** A favour figure with a real minus sign in front of it. */
 const fav = (n) => (n < 0 ? '&minus;' + Math.abs(n) : '+' + n);
-// 300 DPI page: 3" x 5" = 900 x 1500 px, 1/8" bleed, 1/8" safe zone inside trim.
-const PXW = 900, PXH = 1500;
-const SX = 825 / W, SY = 1425 / H, OX = 37.5, OY = 37.5;
+// The page is 2.5" x 3.75" at 360 px an inch: 1/8" bleed, 1/8" safe zone inside trim.
+const PXW = 900, PXH = 1350;
+const SX = 810 / W, SY = 1260 / H, OX = 45, OY = 45;
 const X = (u) => r(OX + u * SX);
 const Y = (v) => r(OY + v * SY);
 const S = (u) => r(u * SX);   // scale a design length to px (horizontal)
@@ -119,13 +119,13 @@ function whisperArt(burden) {
     s += star(x, y, 6, accent, 0.85);
   }
   // the seal at the head of the card
-  s += burden ? brokenSeal(CX, 142, 96, line, 0.95) : seal(CX, 142, 96, line, 0.95);
-  s += `<line x1="120" y1="212" x2="${W - 120}" y2="212" stroke="${line}" stroke-width="1.6" opacity="0.42"/>`;
+  s += burden ? brokenSeal(CX, 122, 84, line, 0.95) : seal(CX, 122, 84, line, 0.95);
+  s += `<line x1="120" y1="180" x2="${W - 120}" y2="180" stroke="${line}" stroke-width="1.6" opacity="0.42"/>`;
   // a large, very faint seal behind the text so the lower half is not bare
-  s += (burden ? brokenSeal : seal)(CX, 700, 470, line, 0.05);
+  s += (burden ? brokenSeal : seal)(CX, 640, 450, line, 0.05);
   // foot
-  s += `<line x1="120" y1="1000" x2="${W - 120}" y2="1000" stroke="${line}" stroke-width="1.6" opacity="0.42"/>`;
-  s += crown(CX, 1083, 58, line, 0.9);
+  s += `<line x1="120" y1="${H - 150}" x2="${W - 120}" y2="${H - 150}" stroke="${line}" stroke-width="1.6" opacity="0.42"/>`;
+  s += crown(CX, H - 103, 50, line, 0.9);
   const defs =
     `<linearGradient id="wf-wash" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" stop-color="${INDIGO}" stop-opacity="0.10"/>
@@ -163,23 +163,23 @@ function whisperFace(w) {
 
   // Long names and long rules step down a size so every card keeps the same
   // margins and the block stays optically centred.
-  const nameSize = w.name.length > 17 ? 58 : 68;
-  const ruleSize = w.line.length > 92 ? 33 : (w.line.length > 60 ? 35 : 39);
-  const flavSize = w.detail.length > 170 ? 26 : 29;
+  const nameSize = w.name.length > 17 ? 58 : 66;
+  const ruleSize = w.line.length > 92 ? 38 : (w.line.length > 60 ? 41 : 43);
+  const flavSize = w.detail.length > 170 ? 30 : 32;
 
   const css = `
   .wf { font-family:'Lora', 'TeX Gyre Pagella', serif; color:${line}; text-align:center;
         text-wrap:balance; }
-  .stack { left:${X(74)}px; top:${Y(232)}px; width:${S(552)}px; height:${S(770)}px;
+  .stack { left:${X(74)}px; top:${Y(192)}px; width:${S(552)}px; height:${S(H - 150 - 204)}px;
            display:flex; flex-direction:column; align-items:center; justify-content:center;
-           gap:${S(38)}px; }
+           gap:${S(28)}px; }
   .name  { font-size:${S(nameSize)}px; line-height:1.1; font-weight:600; }
-  .rule  { width:${S(512)}px; font-size:${S(ruleSize)}px; line-height:1.4; }
-  .flav  { width:${S(496)}px; font-size:${S(flavSize)}px; line-height:1.5; font-style:italic;
+  .rule  { width:${S(536)}px; font-size:${S(ruleSize)}px; line-height:1.32; }
+  .flav  { width:${S(526)}px; font-size:${S(flavSize)}px; line-height:1.38; font-style:italic;
            color:${flavInk}; }
   /* Who the word came from, set as a sign-off under the fiction. Nested inside
      .flav rather than added to .stack so it does not take a full stack gap. */
-  .sign  { display:block; margin-top:${S(16)}px; font-size:${S(21)}px; font-style:italic;
+  .sign  { display:block; margin-top:${S(16)}px; font-size:${S(27)}px; font-style:italic;
            color:${flavInk}; opacity:.85; }
   .div   { display:flex; align-items:center; justify-content:center; gap:${S(14)}px;
            width:${S(380)}px; }
@@ -209,19 +209,18 @@ function esc(s) {
 module.exports = { whisperFace, whisperArt, seal, brokenSeal, page, X, Y, S, PXW, PXH, inlineEmblem, star, crescent, esc, CREAM, INDIGO, GOLD_D, OX_BLOOD, GOLD_H };
 
 // ------------------------------------------------------ quick reference ----
-// One card a player, two sides. Main text is about 10.5pt: this is the card
-// people read at arm's length across a table, so it carries less and says it
-// larger. Everything not here is in the rulebook.
+// One card a player, two sides. Main text is about 8pt and nothing is under
+// 7pt, which is as much as a bridge card holds. Everything not here is in the rulebook.
 const { INK, envelope } = C;
 const COUNTS = Object.keys(Rules.SETUPS).map(Number);
 
 function refArt() {
   let s = sheet('#f4ecdb', 0);
   s += `<rect x="-60" y="-60" width="${W + 120}" height="${H + 120}" fill="url(#rf-wash)"/>`;
-  s += `<rect x="50" y="50" width="${W - 100}" height="${H - 100}" fill="none" stroke="${OX_BLOOD}" stroke-width="4.5" opacity="0.85"/>`;
-  s += `<rect x="64" y="64" width="${W - 128}" height="${H - 128}" fill="none" stroke="${OX_BLOOD}" stroke-width="1.2" opacity="0.45"/>`;
-  for (const [x, y] of [[92, 92], [W - 92, 92], [92, H - 92], [W - 92, H - 92]]) {
-    s += fleuron(x, y, 30, GOLD_H, 0.9);
+  s += `<rect x="44" y="44" width="${W - 88}" height="${H - 88}" fill="none" stroke="${OX_BLOOD}" stroke-width="4.5" opacity="0.85"/>`;
+  s += `<rect x="57" y="57" width="${W - 114}" height="${H - 114}" fill="none" stroke="${OX_BLOOD}" stroke-width="1.2" opacity="0.45"/>`;
+  for (const [x, y] of [[88, 88], [W - 88, 88]]) {
+    s += fleuron(x, y, 28, GOLD_H, 0.9);
   }
   const defs = `<linearGradient id="rf-wash" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" stop-color="#4a1524" stop-opacity="0.09"/>
@@ -234,27 +233,29 @@ function refArt() {
 const RULE = 'rgba(74,21,36,.2)';
 const REF_CSS = `
   .rf { font-family:'Lora','TeX Gyre Pagella',serif; color:${OX_BLOOD}; }
-  .sheetbox { left:${X(84)}px; top:${Y(86)}px; width:${S(532)}px; height:${S(1030)}px;
+  .sheetbox { left:${X(76)}px; top:${Y(66)}px; width:${S(548)}px; height:${S(H - 136)}px;
+              justify-content:space-between;
               display:flex; flex-direction:column; }
   .head { text-align:center; }
   .kicker { font-size:${S(20)}px; letter-spacing:${S(4.4)}px; text-transform:uppercase; color:${GOLD_H}; font-weight:600; }
-  .big { font-size:${S(52)}px; line-height:1.1; font-weight:600; letter-spacing:${S(1)}px; }
-  h3 { margin:${S(24)}px 0 ${S(14)}px; font-size:${S(25)}px; letter-spacing:${S(2.6)}px;
+  .big { font-size:${S(48)}px; line-height:1.1; font-weight:600; letter-spacing:${S(1)}px; }
+  h3 { margin:${S(8)}px 0 ${S(4)}px; font-size:${S(25)}px; letter-spacing:${S(2.6)}px;
        text-transform:uppercase; color:${GOLD_H}; font-weight:600; text-align:center;
        display:flex; align-items:center; gap:${S(12)}px; }
   h3 i { display:block; height:${S(1.2)}px; background:${GOLD_H}; flex:1; opacity:.7; }
   ul { margin:0; padding:0; list-style:none; }
-  li { font-size:${S(37)}px; line-height:1.24; margin-bottom:${S(15)}px; display:flex; gap:${S(14)}px; }
+  li { font-size:${S(35)}px; line-height:1.2; margin-bottom:${S(11)}px; display:flex; gap:${S(14)}px; }
   li:last-child { margin-bottom:0; }
+  li span:last-child, .note { text-wrap:balance; }
   .dot { color:${GOLD_H}; }
-  .note { font-size:${S(28)}px; line-height:1.28; font-style:italic; opacity:.95; margin-top:${S(8)}px; }
+  .note { font-size:${S(31)}px; line-height:1.25; font-style:italic; opacity:.95; margin-top:${S(8)}px; }
   .ev { display:grid; grid-template-columns:repeat(4,1fr); gap:${S(6)}px; }
-  .ev div { display:flex; flex-direction:column; align-items:center; gap:${S(8)}px; font-size:${S(28)}px; font-weight:600; }
-  .tight h3 { margin:${S(18)}px 0 ${S(8)}px; }
-  .fr { border-bottom:${S(1.2)}px solid ${RULE}; padding:${S(8.5)}px 0; display:flex; align-items:center; gap:${S(14)}px; }
+  .ev div { display:flex; flex-direction:column; align-items:center; gap:${S(5)}px; font-size:${S(30)}px; font-weight:600; }
+  .tight h3 { margin:${S(6)}px 0 0; }
+  .fr { border-bottom:${S(1.2)}px solid ${RULE}; padding:${S(7)}px 0; display:flex; align-items:center; gap:${S(14)}px; }
   .fr:last-of-type { border:0; }
   .fr .k { flex:1; font-size:${S(35)}px; font-weight:600; line-height:1.1; }
-  .fr small { display:block; font-weight:400; font-size:${S(27)}px; line-height:1.2; }
+  .fr small { display:block; font-weight:400; font-size:${S(30)}px; line-height:1.2; }
   .fr .v { font-size:${S(32)}px; font-weight:700; text-align:right; line-height:1.1; }
   table { border-collapse:collapse; width:100%; table-layout:fixed; }
   td, th { font-size:${S(33)}px; padding:${S(4.5)}px 0; text-align:center; font-weight:700; white-space:nowrap;
@@ -269,12 +270,11 @@ const h3 = (t) => `<h3><i></i>${esc(t)}<i></i></h3>`;
 
 function refFace(title, body, cls) {
   return page(`<div class="art">${refArt()}</div>` +
-    `<div class="t rf sheetbox ${cls || ''}"><div class="head"><div class="kicker">The Fool’s Court</div>` +
-    `<div class="big">${title}</div></div>${body}</div>`, REF_CSS);
+    `<div class="t rf sheetbox ${cls || ''}"><div class="head"><div class="big">${title}</div></div>${body}</div>`, REF_CSS);
 }
 
 function refFront() {
-  const tag = (suit) => `<svg width="${S(108)}" height="${S(101)}" viewBox="0 0 92 86">` +
+  const tag = (suit) => `<svg width="${S(100)}" height="${S(93.5)}" viewBox="0 0 92 86">` +
     `${envelope(suit, 46, 1, INK[suit], "'Lora', serif")}</svg>`;
   const bullets = [
     '<b>Answer in kind</b> if you can. If not, play anything.',
@@ -285,10 +285,10 @@ function refFront() {
   return refFace('Pledge &amp; Play',
     h3('Errand values') +
     `<div class="ev">${GameCards.SUITS.slice().sort((a, b) => GameCards.BID_VALUE[b] - GameCards.BID_VALUE[a])
-      .map((suit) => `<div>${inlineEmblem(suit, S(52), INK[suit])}${tag(suit)}` +
+      .map((suit) => `<div>${inlineEmblem(suit, S(46), INK[suit])}${tag(suit)}` +
         `<span style="color:${INK[suit]}">${GameCards.SUIT_ROLE[suit]}</span></div>`).join('')}</div>` +
-    `<div class="note" style="margin-top:${S(18)}px"><b>Errands</b> are cards you set aside to pledge, ` +
-      `not cards you play. Below 0 counts as 0.</div>` +
+    `<div class="note" style="margin-top:0"><b>Errands</b> are cards you set aside to pledge. ` +
+      `Below 0 counts as 0.</div>` +
     h3('Winning an audience') +
     `<ul>${bullets.map((t) => `<li><span class="dot">&#9670;</span><span>${t}</span></li>`).join('')}</ul>`);
 }
@@ -321,7 +321,7 @@ function refBack() {
     ['C', 'D', 'H', 'S', null].map((suit) => `<tr><td>` +
       (suit ? inlineEmblem(suit, S(34), INK[suit]) + GameCards.SUIT_ROLE_PLURAL[suit] : 'No Sway') +
       `</td>${COUNTS.map((n) => `<td>${swayRange(n, suit)}</td>`).join('')}</tr>`).join('') +
-    `</table><div class="note" style="margin-top:${S(4)}px">First night: No Sway.</div>`, 'tight');
+    `</table><div class="note" style="margin:0;text-align:center">First night: No Sway.</div>`, 'tight');
 }
 
 module.exports.refFront = refFront;

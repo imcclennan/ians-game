@@ -3,17 +3,16 @@
  *   60 agents, counted from Cards.COPIES in js/cards.js
  *   22 Whispers
  *   2 sides of the quick-reference card
+ *   2 card backs
  * Rendered at 2x into out/cards, then finish.py brings them down to the
- * 900 x 1500 px = 3" x 5" at 300 DPI that goes to the printer: the
- * 2.75" x 4.75" tarot trim plus 1/8" bleed on every side.
- *
- * The two woven card backs are not drawn here. They have not changed since
- * the second edition; finish.py copies them from "printing files/v2".
+ * 750 x 1125 px = 2.5" x 3.75" at 300 DPI that goes to the printer: the
+ * 2.25" x 3.5" bridge trim plus 1/8" bleed on every side.
  */
 const fs = require('fs');
 const path = require('path');
 const { BUILD } = require('./cards');
 const { whisperFace, refFront, refBack, page } = require('./text-cards');
+const { deckBack, whisperBack } = require('./backs');
 const WHISPERS = require('./whispers-data');
 const { renderAll } = require('./render');
 const { ROLE } = require('./art');
@@ -22,7 +21,7 @@ const GameCards = globalThis.Cards;
 const SUIT_ORDER = ['C', 'D', 'H', 'S'];
 const OUT = path.join(__dirname, 'out', 'cards');
 
-/** Put a bare SVG card on a 900x1500 page. */
+/** Put a bare SVG card on a page. */
 function svgPage(svg) {
   return page(`<div class="art">${svg}</div>`, '');
 }
@@ -55,6 +54,8 @@ function manifest(guides) {
     });
   });
 
+  items.push({ name: 'back-deck', html: svgPage(deckBack(opt)) });
+  items.push({ name: 'back-whisper', html: svgPage(whisperBack(opt)) });
   items.push({ name: 'reference-front', html: refFront() });
   items.push({ name: 'reference-back', html: refBack() });
   return items;

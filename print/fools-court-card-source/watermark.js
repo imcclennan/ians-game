@@ -13,7 +13,7 @@ const fs = require('fs');
 const path = require('path');
 // The design box, from cards.js. Declared here rather than required, since
 // cards.js requires this module and the cycle leaves W and H undefined.
-const W = 700, H = 1200;
+const W = 700, H = 1089;
 
 const DIR = path.join(__dirname, 'watermarks');
 const NAME = { S: 'assassin', H: 'lover', D: 'merchant', C: 'fool' };
