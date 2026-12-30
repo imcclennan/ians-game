@@ -5,7 +5,9 @@
 Keeps the scoring track, ring and painting. Changes the last-night marks to one
 for each number of players, the sway panel to five plain boxes, and the ground
 so the painting stays inside the track. Writes the SVG in printing files/v4;
-render that at 4440 x 3840 for 14.8 x 12.8 in at 300 DPI.
+render that at 4440 x 3840 for 14.8 x 12.8 in at 300 DPI (in a browser, set the
+svg to 1480 x 1280 px and screenshot at 3x). The mat itself is
+14 x 12 in; the drawing keeps clear of corners rounded by up to an inch.
 """
 import os, tempfile
 from pathlib import Path
@@ -70,6 +72,20 @@ for r,(k,name) in enumerate([('C','Fools'),('D','Merchants'),('H','Lovers'),('S'
         o+=f'<g transform="translate({mx-(a_+b_)/2*sc:.2f},{my-(t0+b0)/2*sc:.2f}) scale({sc:.4f})" fill="{c}" opacity="0.9">{marks[k]}</g>'
         o+=T(name,x+BW/2,y+108,16.5,c,U,0.4)
     else: o+=T('No',x+BW/2,y+56,30,c,U,1)+T('Sway',x+BW/2,y+88,30,c,U,1)
+# The mat is cut with well-rounded corners, so the track turns on a wider curve
+# than the second edition's, and the four corner numbers move in with it.
+R,TIGHT,IN=66,30,6
+def widen(m):
+    x1,y1,cx,cy,x2,y2=map(float,m.groups())
+    out=lambda p,c: c+(p-c)/TIGHT*R
+    return f'{out(x1,cx):.2f},{out(y1,cy):.2f} A{R},{R} 0 0 1 {out(x2,cx):.2f},{out(y2,cy):.2f}'
+n_=r'(-?[\d.]+)'
+head,k=re.subn(n_+','+n_+' Q'+n_+','+n_+' '+n_+','+n_,widen,head); assert k==8,k
+frame='<rect x="24" y="24" width="1352" height="1152" rx="30"'; assert frame in head
+head=head.replace(frame,frame.replace('rx="30"',f'rx="{R}"'))
+for num,dx,dy in (('0',1,1),('14',-1,1),('25',-1,-1),('39',1,-1)):
+    head,k=re.subn(r'<text x="(66\.0|1334\.0)" y="([\d.]+)"([^>]*>'+num+'</text>)',
+        lambda m: f'<text x="{float(m[1])+dx*IN}" y="{float(m[2])+dy*IN:.1f}"'+m[3],head); assert k==1,(num,k)
 title=title.replace('y="250.0"','y="186.0"')
 out=head+o+title+'</g></svg>'
 
