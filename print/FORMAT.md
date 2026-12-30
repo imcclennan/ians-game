@@ -1,5 +1,9 @@
 # Editing the rules
 
+> **The rulebook has replaced these leaves.** The current rules, Whispers and favour table are one
+> twelve-page booklet, built in `rulebook/`. The three leaves below still build and still agree
+> with the game, but cover four players only.
+
 The three printed leaves are generated from three files you can edit:
 
 | File | Becomes |
@@ -108,7 +112,7 @@ node -e "const t=require('./content').tokenTable();for(const k of Object.keys(t)
 | `{{pledgeFool}}` | −1 |
 | `{{pledgeLover}}` | 2 |
 | `{{pledgeMerchant}}` | 1 |
-| `{{season}}` | 12 |
+| `{{season}}` | 8 |
 | `{{tricks}}` | 11 |
 | `{{whispers}}` | 22 |
 
@@ -156,7 +160,7 @@ words** rather than quietly dropping them.
 
 | Write | Words |
 | --- | --- |
-| `::: whispers What you may send` | 5 |
+| `::: whispers Conditions on your errands` | 5 |
 | `::: whispers How your result is scored` | 2 |
 | `::: whispers How you compare to the table` | 5 |
 | `::: whispers How you win audiences` | 3 |

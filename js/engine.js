@@ -35,6 +35,7 @@
         whisper: null,
         obeyed: true,
         tookWhisper: null,   // null until they decide; then true or false
+        whisperChoice: null, // two words, while a noble far behind picks one
         tricksWon: 0,
         takenWith: [],
         wonAudiences: [],
@@ -87,6 +88,7 @@
       player.bid = null;
       player.whisper = null;
       player.tookWhisper = state.whispersOn ? null : false;
+      player.whisperChoice = null;
       player.tricksWon = 0;
       player.takenWith = [];
       player.wonAudiences = [];
@@ -116,24 +118,57 @@
   }
 
   /**
+   * How many words a noble is given if they ask: none, one, or two for a noble
+   * far enough behind the leader. Two are read and one is kept.
+   */
+  function whispersFor(state, seat) {
+    if (!mayTakeWhisper(state, seat)) return 0;
+    const best = Math.max.apply(null, state.players.map((player) => player.score));
+    return best - state.players[seat].score >= Rules.SECOND_WHISPER_GAP ? 2 : 1;
+  }
+
+  /**
    * Take a Whisper, sight unseen. A noble may look at their own hand first but
    * not at the word they are about to be given, and taking one costs nothing.
+   *
+   * A noble far behind is given two. They must keep one, so this leaves both in
+   * whisperChoice and returns null until keepWhisper settles which.
    */
   function takeWhisper(state, seat) {
     const player = state.players[seat];
-    if (player.tookWhisper !== null) throw new Error('That noble has already decided');
+    if (player.tookWhisper !== null || player.whisperChoice) {
+      throw new Error('That noble has already decided');
+    }
     if (!mayTakeWhisper(state, seat)) {
       throw new Error('Only a noble who is behind may be given a word');
+    }
+    if (whispersFor(state, seat) === 2 && state.whisperPool.length >= 2) {
+      player.whisperChoice = [state.whisperPool.pop(), state.whisperPool.pop()];
+      return null;
     }
     player.whisper = state.whisperPool.pop() || null;
     player.tookWhisper = !!player.whisper;
     return player.whisper;
   }
 
+  /** Keep one of two words. The other goes under the deck, unseen by anyone else. */
+  function keepWhisper(state, seat, index) {
+    const player = state.players[seat];
+    if (!player.whisperChoice) throw new Error('That noble has no choice to make');
+    if (index !== 0 && index !== 1) throw new Error('One of the two must be kept');
+    player.whisper = player.whisperChoice[index];
+    state.whisperPool.unshift(player.whisperChoice[1 - index]);
+    player.whisperChoice = null;
+    player.tookWhisper = true;
+    return player.whisper;
+  }
+
   /** Hear nothing, owe nothing. */
   function refuseWhisper(state, seat) {
     const player = state.players[seat];
-    if (player.tookWhisper !== null) throw new Error('That noble has already decided');
+    if (player.tookWhisper !== null || player.whisperChoice) {
+      throw new Error('That noble has already decided');
+    }
     player.whisper = null;
     player.tookWhisper = false;
     return null;
@@ -146,6 +181,10 @@
       if (mayTakeWhisper(state, seat) &&
           AI.wantsWhisper(player.hand, state.trump, player.aggression)) {
         takeWhisper(state, seat);
+        if (player.whisperChoice) {
+          keepWhisper(state, seat, AI.pickWhisper(
+            player.hand, state.trump, player.aggression, player.whisperChoice));
+        }
       } else {
         refuseWhisper(state, seat);
       }
@@ -394,7 +433,9 @@
     createGame: createGame,
     startHand: startHand,
     mayTakeWhisper: mayTakeWhisper,
+    whispersFor: whispersFor,
     takeWhisper: takeWhisper,
+    keepWhisper: keepWhisper,
     refuseWhisper: refuseWhisper,
     resolveComputerWhispers: resolveComputerWhispers,
     whispersSettled: whispersSettled,

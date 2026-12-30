@@ -5,3 +5,5 @@ Thumbs.db
 
 # Built sheets. The PDFs that matter are copied into "print/printing files".
 print/out/
+print/fools-court-card-source/out/
+print/rulebook/out/

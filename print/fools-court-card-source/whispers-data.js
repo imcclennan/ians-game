@@ -21,36 +21,36 @@
  * footer on each face agrees with the order the app deals them in.
  */
 module.exports = [
-  // --- what you may send -----------------------------------------------------
+  // --- conditions on your errands -----------------------------------------------------
   {
-    id: 'blackmailed', name: 'Blackmailed', group: 'What you may send',
+    id: 'blackmailed', name: 'Blackmailed', group: 'Conditions on your errands',
     signed: 'A hand you do not know',
-    line: 'At least two Assassins must go out. Keep your pledge for +6.',
+    line: 'At least two of your errands must be Assassins. Keep your pledge for +6.',
     detail: 'Someone at court holds a letter in your handwriting. Two blades go out tonight, or it reaches the monarch by morning.'
   },
   {
-    id: 'silenced', name: 'Sworn to Silence', group: 'What you may send',
+    id: 'silenced', name: 'Sworn to Silence', group: 'Conditions on your errands',
     signed: 'The Chapel',
-    line: 'No Assassin may go out. Keep your pledge for +4.',
+    line: 'None of your errands may be Assassins. Keep your pledge for +4.',
     detail: 'You knelt in the chapel at dawn and swore off blood for the night. The chapel has ears.'
   },
   {
-    id: 'smitten', name: 'The Smitten', group: 'What you may send',
+    id: 'smitten', name: 'The Smitten', group: 'Conditions on your errands',
     signed: 'A Lover',
-    line: 'No Lover may go out. Keep your pledge for +5.',
+    line: 'None of your errands may be Lovers. Keep your pledge for +5.',
     detail: 'You will not send them away. Not this night, not for the monarch, not for anything.'
   },
   {
-    id: 'ledger', name: 'Sworn to the Ledger', group: 'What you may send',
+    id: 'ledger', name: 'Sworn to the Ledger', group: 'Conditions on your errands',
     signed: 'The Treasury',
-    line: 'No Merchant may go out. Keep your pledge for +5.',
+    line: 'None of your errands may be Merchants. Keep your pledge for +5.',
     detail: 'The books must balance before the season turns, and not one purse of yours is leaving this room until they do.'
   },
   {
-    id: 'audited', name: 'The Audited', group: 'What you may send',
+    id: 'audited', name: 'The Audited', group: 'Conditions on your errands',
     signed: 'The Treasury',
-    line: 'Send three Merchants and one Fool, which pledges exactly 2. Keep it for +6.',
-    detail: 'The treasury has been through your books and found them wanting. Three purses go out to be counted, and a Fool goes with them to see that the counting is honest.'
+    line: 'One of your errands must be a Fool and the rest Merchants. Keep your pledge for +6.',
+    detail: 'The treasury has been through your books and found them wanting. Your purses go out to be counted, and a Fool goes with them to see that the counting is honest.'
   },
 
   // --- how your own result is scored -----------------------------------------

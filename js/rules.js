@@ -6,16 +6,54 @@
 
   const Cards = global.Cards;
 
+  /**
+   * Everything that depends on how many are playing. The whole deck is dealt at
+   * every count. The app seats four; the printed rulebook reads all of it.
+   *
+   *   hand         cards dealt to each noble
+   *   errands      agents sent out as a pledge, face down
+   *   nights       a season: two nights as steward for everyone at the table
+   *   foolsErrand  favour for a Fool's errand kept: two for every Fool sent
+   *   sway         how many kept their pledge last night -> who holds sway
+   *   leaveOut     Whispers returned to the box
+   */
+  const SETUPS = {
+    3: { hand: 20, errands: 5, nights: 6, foolsErrand: 10,
+      sway: ['C', 'D', 'H', 'S'],
+      leaveOut: ['understudy', 'modest'] },
+    4: { hand: 15, errands: 4, nights: 8, foolsErrand: 8,
+      sway: ['C', 'D', 'H', 'S', null],
+      leaveOut: [] },
+    5: { hand: 12, errands: 3, nights: 10, foolsErrand: 6,
+      sway: ['C', 'D', 'H', 'S', null, null],
+      leaveOut: ['blackmailed', 'debtor', 'kingmaker', 'saboteur'] },
+    6: { hand: 10, errands: 2, nights: 12, foolsErrand: 4,
+      sway: ['C', 'C', 'D', 'H', 'S', null, null],
+      leaveOut: ['blackmailed', 'debtor', 'kingmaker', 'saboteur'] }
+  };
+  for (const count of Object.keys(SETUPS)) {
+    const setup = SETUPS[count];
+    setup.audiences = setup.hand - setup.errands;
+    // The most a set of errands can promise, and the most of that the court
+    // can actually give.
+    setup.highestPledge = setup.errands * Cards.BID_VALUE.S;
+  }
+
   const PLAYER_COUNT = 4;
-  const HAND_SIZE = 15;      // cards dealt to each noble
-  const BID_CARDS = 4;       // agents sent out on errands, face down
-  const TRICKS_PER_HAND = HAND_SIZE - BID_CARDS; // 11 audiences
-  // A season is twelve nights of court, the last of them Twelfth Night, when
-  // the Fool presides and the accounts are settled for good.
-  const SEASON_LENGTH = 12;
+  const HAND_SIZE = SETUPS[PLAYER_COUNT].hand;      // cards dealt to each noble
+  const BID_CARDS = SETUPS[PLAYER_COUNT].errands;   // agents sent out, face down
+  const TRICKS_PER_HAND = SETUPS[PLAYER_COUNT].audiences;
+
+  // The last night of a season has a name, whatever its number.
+  const SEASON_LENGTH = SETUPS[PLAYER_COUNT].nights;
+  const LAST_NIGHT = 'the Reckoning';
+
+  // A noble this far or further behind the leader is given two Whispers to
+  // choose from rather than one.
+  const SECOND_WHISPER_GAP = 10;
 
   // How many nobles kept their pledge last night -> who holds sway this one.
-  const SWAY_LADDER = ['C', 'D', 'H', 'S', null];
+  const SWAY_LADDER = SETUPS[PLAYER_COUNT].sway;
 
   /**
    * A pledge is the sum of the four face-down agents, ranks ignored. Four
@@ -87,7 +125,7 @@
   // own to a hollow promise.
   const FLAT_BONUS = 1;
   // A Fool's errand kept: four Fools sent out and not one audience taken.
-  const FOOLS_ERRAND_PAY = 8;
+  const FOOLS_ERRAND_PAY = SETUPS[PLAYER_COUNT].foolsErrand;
 
   /**
    * Favour for one noble at the end of a night.
@@ -191,6 +229,9 @@
     FLAT_BONUS: FLAT_BONUS,
     FOOLS_ERRAND_PAY: FOOLS_ERRAND_PAY,
     SEASON_LENGTH: SEASON_LENGTH,
+    LAST_NIGHT: LAST_NIGHT,
+    SECOND_WHISPER_GAP: SECOND_WHISPER_GAP,
+    SETUPS: SETUPS,
     SWAY_LADDER: SWAY_LADDER,
     bidFromCards: bidFromCards,
     isFoolsErrand: isFoolsErrand,

@@ -84,6 +84,7 @@ const TOKENS = {
   pledgeLover: Cards.BID_VALUE.H,
   pledgeMerchant: Cards.BID_VALUE.D,
   season: Rules.SEASON_LENGTH,
+  secondWhisperGap: Rules.SECOND_WHISPER_GAP,
   tricks: Rules.TRICKS_PER_HAND,
   whispers: WHISPERS.length
 };
@@ -415,7 +416,7 @@ function inTheBox() {
     '<li><b>' + DECK_SIZE + ' agent cards</b> &mdash; ' +
       (DECK_SIZE / Cards.SUITS.length) + ' of each kind</li>',
     '<li><b>' + WHISPERS.length + ' Whisper cards</b> &mdash; optional, on their own leaf</li>',
-    '<li><b>2 quick-reference cards</b></li>',
+    '<li><b>6 quick-reference cards</b></li>',
     '<li><b>This leaf</b>, the Whispers leaf and the scoring leaf</li>',
     '<li>Something to keep score with, for ' + Rules.SEASON_LENGTH + ' nights</li>'
   ];

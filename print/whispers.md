@@ -1,11 +1,11 @@
 ---
 title: The Whispers
-subtitle: The Fool's Court &mdash; optional. Section 9 of the rules, in full.
+subtitle: The Fool's Court &mdash; optional. Section 10 of the rules, in full.
 meta: {{whispers}} words &middot; {{boons}} boons<br>{{burdens}} burdens
 runner: The Whispers
-section: 9
+section: 10
 section-title: The Whispers
-section2: 10
+section2: 11
 section2-title: The Whispers in full
 side1-runner: The rule, and {{sideAWords}} of the {{whispers}} words &middot; the rest overleaf
 side2-title: The Whispers
@@ -22,12 +22,14 @@ After the deal and **before any pledge is made**, each eligible player may look 
 and then take one word or go without.
 
 **The court does not confide in whoever is winning.** Only a player whose favour is _strictly less_
-than the highest at the table is eligible. On the first night of a season the whole table is level,
-so nobody is offered a word at all.
+than the highest at the table is eligible. On the first night
+nobody is behind, so nobody is.
+
+**{{secondWhisperGap}} or more behind?** Take **two**, read both and **keep one**. The other goes under the deck.
 
 Taking one **costs nothing**, but it is taken **unread**: you decide on the strength of your hand
 alone, not on the word you are about to receive. **{{burdens}} of the {{whispers}} are burdens**,
-which cost rather than pay, so a word is a gamble rather than a formality.
+which cost rather than pay.
 
 That a player took one is plain for the table to see; _which_ one is not, until the night ends.
 **The Watched** is the only word that breaks this rule. 
@@ -41,20 +43,19 @@ errands.
 Some words count **the agent that took the audience for you** -- the one that beat the rest. Others
 count **every agent in an audience you took**, whoever played it. Each card says which.
 
-Three words set your own pledge aside altogether and score the night some other way, so their
-holder is playing to a different end from everyone else at the table: **Sworn to the Fool**, **In
-Another's Pay** and **The Understudy**. The pledge is still kept or broken as a fact, for the sway
-ladder -- it is only the _scoring_ of it that is set aside.
+**Sworn to the Fool**, **In Another's Pay** and **The Understudy** score the night some other way. The
+pledge is still kept or broken for the sway ladder.
 
 ## Demands
 
-Five words ask something of your errands. **A demand is a request, not a rule.** You may always
-pledge exactly as you please and ignore the word entirely.
+Five words ask something of your errands: the cards placed face down to make your pledge, not the
+cards you play. **A demand is a request, not a rule.** You may always
+pledge exactly as you please.
 
 But a word that was not heeded **pays nothing at all**: its reward is forfeit, and you score the
 night as though you had gone without one.
 
-::: whispers What you may send
+::: whispers Conditions on your errands
 
 --- side ---
 

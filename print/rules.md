@@ -1,12 +1,12 @@
 ---
 title: The Fool's Court
 subtitle: A trick-taking game of promises, for four players
-meta: Four players &middot; 45 minutes<br>Twelve nights to a season
+meta: Four players &middot; 45 minutes<br>{{seasonWord}} nights to a season
 runner: The Fool's Court
 side1-runner: Sections 1&ndash;3 &middot; pledging, play and scoring overleaf
 side2-title: The Fool's Court
 side2-subtitle: Pledging &middot; play &middot; favour &middot; sway &middot; the season
-side2-runner: Sections 4&ndash;8 &middot; the Whispers on their own sheet
+side2-runner: Sections 4&ndash;9 &middot; the Whispers on their own sheet
 ---
 
 ::: contents
@@ -17,8 +17,8 @@ side2-runner: Sections 4&ndash;8 &middot; the Whispers on their own sheet
 
 Four nobles compete for the ear of the monarch over a series of **nights**. At the start of each
 night every player privately promises how many **audiences** they will win, then plays to reach
-that number _exactly_: overshooting is punished as surely as falling short. A season is **twelve
-nights**; whoever holds the most favour at the end wins.
+that number _exactly_: overshooting is punished as surely as falling short. A season is
+**{{seasonWord}} nights**; whoever holds the most favour at the end wins.
 
 > A hand is a **night**. A promise is a **pledge**. A trick is an **audience**. The suit is the **kind** while the trump suit holds **sway**. Points are **favour**. The dealer is the **steward**.
 
@@ -54,7 +54,7 @@ Four players sit in a fixed order; play and the deal go **clockwise**. One playe
 5. Errands are revealed; favour is scored (6).
 6. The number of pledges kept sets the sway for the next night (7).
 
-After twelve nights the season ends and the most favour wins (8).
+After {{seasonWord}} nights the season ends and the most favour wins (8).
 
 --- side ---
 
@@ -116,11 +116,15 @@ always **No Sway**.
 
 # 8. Winning the season
 
-A season is exactly **twelve nights**, the last of them **Twelfth Night**. The stewardship will have passed three full times round the table.
+A season is exactly **{{seasonWord}} nights**, the last of them **the Reckoning**. The stewardship will have passed twice round the table.
 
-The player with the most favour after Twelfth Night wins. In case of a tie, the winner is decided, in order, by:
-more favour won on Twelfth Night; then the higher pledge that night; then the higher combined rank
+The player with the most favour after the Reckoning wins. In case of a tie, the winner is decided, in order, by:
+more favour won on the Reckoning; then the higher pledge that night; then the higher combined rank
 of the {{bidCardsWord}} errands sent that night.
+
+# 9. Other player counts
+
+For three, five or six players, see the rulebook. The whole deck is dealt at every count.
 
 ::: box If you are in doubt
 - **Two of a kind on the same rank?** The one played later takes the audience (5).

@@ -61,6 +61,6 @@ whole table's scoring matters to each player, so it is repeated here.
   {{flatBonus}} for any other way of adding up to nothing.
 - **Pledged more than {{tricks}}?** The pledge is broken whatever happens; score it from the table
   of pledges that cannot be kept.
-- **Tied at the end of the season?** More favour on Twelfth Night, then the higher pledge, then
+- **Tied at the end of the season?** More favour on the Reckoning, then the higher pledge, then
   the higher combined rank of the {{bidCardsWord}} errands sent (8).
 :::

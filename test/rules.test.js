@@ -129,7 +129,33 @@ check('the ruling suit reads as its agents', Rules.trumpLabel('C'), 'Fools');
 check('fifteen agents are dealt to each noble', Rules.HAND_SIZE, 15);
 check('four go out on errands', Rules.BID_CARDS, 4);
 check('eleven audiences remain', Rules.TRICKS_PER_HAND, 11);
-check('a season runs twelve nights', Rules.SEASON_LENGTH, 12);
+check('a season runs eight nights', Rules.SEASON_LENGTH, 8);
+check('the last night is called the Reckoning', Rules.LAST_NIGHT, 'the Reckoning');
+
+// --- other numbers of players ------------------------------------------------
+
+check('there is a setup for three to six players',
+  Object.keys(Rules.SETUPS).join(','), '3,4,5,6');
+for (const count of [3, 4, 5, 6]) {
+  const setup = Rules.SETUPS[count];
+  const at = ' with ' + count + ' players';
+  check('the whole deck is dealt' + at, setup.hand * count, Cards.makeDeck().length);
+  check('every card not sent is played' + at, setup.audiences, setup.hand - setup.errands);
+  check('everyone is steward twice' + at, setup.nights, count * 2);
+  check('a Fool\u2019s errand pays two a Fool' + at, setup.foolsErrand, setup.errands * 2);
+  check('sway is settled for every number of pledges kept' + at, setup.sway.length, count + 1);
+  ok('sway climbs the ladder in order' + at,
+    ['C', 'D', 'H', 'S'].every((suit, i, all) =>
+      i === 0 || setup.sway.indexOf(suit) > setup.sway.indexOf(all[i - 1])));
+  ok('every Whisper left out exists' + at,
+    setup.leaveOut.every((id) => Whispers.BY_ID[id]));
+  check('and the rest are the deck' + at,
+    Whispers.forPlayers(count).length, Whispers.ALL.length - setup.leaveOut.length);
+}
+check('five errands go out with three players', Rules.SETUPS[3].errands, 5);
+check('fifteen audiences are played with three', Rules.SETUPS[3].audiences, 15);
+check('eight audiences are played with six', Rules.SETUPS[6].audiences, 8);
+check('but six is the most six players can pledge', Rules.SETUPS[6].highestPledge, 6);
 check('the whole deck is dealt out',
   Rules.HAND_SIZE * Rules.PLAYER_COUNT, Cards.makeDeck().length);
 
@@ -323,6 +349,10 @@ const noFools = hand('1D', '2D', '3D', '4D', '5D', '6D', '7D', '8D',
 ok('a hand short of Fools cannot satisfy it either',
   !Whispers.canSatisfy(audited, noFools));
 
+ok('the Audited asks for one Fool and the rest Merchants however many are sent',
+  audited.permits(hand('1D', '2D', '3D', '4D', '1C')) &&
+  audited.permits(hand('1D', '2D', '1C')) && audited.permits(hand('1D', '1C')) &&
+  !audited.permits(hand('1D', '1C', '2C')) && !audited.permits(hand('1D', '2D')));
 check('the Audited pays six for the pledge it was handed',
   Whispers.adjust(audited, 4, row({ bid: 2, tricksWon: 2, counted: 2 }), []), 10);
 check('the Audited pays nothing for one broken',
@@ -489,9 +519,30 @@ ok('so may one merely off the pace', Engine.mayTakeWhisper(behind, 3));
 ok('but not the leader', !Engine.mayTakeWhisper(behind, 1));
 ok('nor anyone level with the leader', !Engine.mayTakeWhisper(behind, 2));
 
-const taken = Engine.takeWhisper(behind, 0);
-ok('taking one gives a word', taken && taken.id);
+// Fifteen behind: two words, one to be kept. Eight behind: one.
+check('a noble ten or more behind is given two words', Engine.whispersFor(behind, 0), 2);
+check('a noble closer than that is given one', Engine.whispersFor(behind, 3), 1);
+check('and the leader none', Engine.whispersFor(behind, 1), 0);
+check('taking two leaves the choice open', Engine.takeWhisper(behind, 0), null);
+check('with two words to read', behind.players[0].whisperChoice.length, 2);
+check('and nothing settled yet', behind.players[0].tookWhisper, null);
+let chooser = 0;
+try { Engine.takeWhisper(behind, 0); } catch (error) { chooser += 1; }
+try { Engine.refuseWhisper(behind, 0); } catch (error) { chooser += 1; }
+try { Engine.keepWhisper(behind, 0, 2); } catch (error) { chooser += 1; }
+try { Engine.keepWhisper(behind, 3, 0); } catch (error) { chooser += 1; }
+check('one of the two has to be kept, and only by the noble who drew them', chooser, 4);
+const [first, second] = behind.players[0].whisperChoice;
+const taken = Engine.keepWhisper(behind, 0, 1);
+check('keeping one gives that word', taken.id, second.id);
+check('the other goes to the bottom of the deck', behind.whisperPool[0].id, first.id);
 check('and marks the noble as having taken it', behind.players[0].tookWhisper, true);
+
+const exactly = Engine.createGame({ dealer: 0, rng: seededRandom(12) });
+exactly.players.forEach((player, seat) => { player.score = [20, 10, 11, 20][seat]; });
+Engine.startHand(exactly);
+check('ten behind is far enough for two', Engine.whispersFor(exactly, 1), 2);
+check('nine behind is not', Engine.whispersFor(exactly, 2), 1);
 check('and draws it out of the pool', behind.whisperPool.length, Whispers.ALL.length - 1);
 
 Engine.refuseWhisper(behind, 3);
@@ -717,7 +768,7 @@ function playWholeGame(seed) {
 
 const game = playWholeGame(20260820);
 ok('a full game reaches a winner', game.state.phase === 'gameOver', 'phase=' + game.state.phase);
-check('a season is exactly twelve nights long', game.state.history.length, 12);
+check('a season is exactly eight nights long', game.state.history.length, 8);
 check('a finished season names exactly one winner', game.state.winners.length, 1);
 ok('the winner holds the most favour',
   game.state.players.find((p) => p.name === game.state.winners[0]).score ===
@@ -774,7 +825,7 @@ for (let seed = 1; seed <= 20; seed++) {
         (row.whisper ? row.whisper.id : 'a noble who went without'),
         row.counted, Whispers.countedTricks(row.whisper, row.tricksWon));
       check('the base favour follows the rules for ' + row.bid + ' / ' + row.counted,
-        row.base, Rules.scoreHand(row.bid, row.counted));
+        row.base, Rules.scoreHand(row.bid, row.counted, row.foolsErrand));
       check('the whisper decides whether the pledge was kept',
         row.made, Whispers.wasKept(row.whisper, row, summary.rows));
       check('the audiences taken match what they were taken with',
@@ -1042,7 +1093,8 @@ ok('and one is no longer enough',
 ok('a hand holding a single blade cannot obey it',
   !Whispers.canSatisfy(blackmailedB, hand('6S', '1H', '2H', '3H')));
 ok('a hand holding two can', Whispers.canSatisfy(blackmailedB, hand('6S', '7S', '2H', '3H')));
-check('its demand says so', blackmailedB.demand, 'at least two Assassins must go out');
+check('its demand says so', blackmailedB.demand,
+  'at least two of your errands must be Assassins');
 
 // -- Sworn to the Ledger
 const ledger = Whispers.BY_ID.ledger;
@@ -1196,7 +1248,7 @@ check('and nothing for falling short of them',
 
 // A second whole season, to shake out anything the assertions above miss.
 const wholeB = playWholeGame(90210);
-check('a season runs its twelve nights', wholeB.state.handNumber, Rules.SEASON_LENGTH);
+check('a season runs its eight nights', wholeB.state.handNumber, Rules.SEASON_LENGTH);
 ok('and leaves somebody holding the ear of the monarch', wholeB.state.winners.length >= 1);
 
 const deckProse = Rulebook.sections().find((section) => section.id === 'rule-deck').html;

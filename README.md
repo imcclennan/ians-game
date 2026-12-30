@@ -30,7 +30,7 @@ Favour is awarded for precision, not ambition. Winning more audiences than you p
 as surely as winning fewer, so the game is in judging a hand and then steering it to land on the
 number.
 
-A season is **twelve nights** of court, the last of them **Twelfth Night**. Whoever holds the most
+A season is **eight nights** of court, the last of them **the Reckoning**. Whoever holds the most
 favour when it ends has the monarch's ear for the year.
 
 | The game says | Where a card player would say |
@@ -169,16 +169,42 @@ every noble knows which kind is dangerous while deciding what to promise.
 
 ## Winning the season
 
-A season is exactly **twelve nights**. There is no target score and no early finish: the court sits
-twelve times and then rises. The twelfth is **Twelfth Night**, the feast of misrule — the
-stewardship will have passed three full times round the table by then.
+A season is exactly **eight nights**. There is no target score and no early finish: the court sits
+eight times and then rises. The last night is **the Reckoning**, when the ledger closes — the
+stewardship will have passed twice round the table by then.
 
-In case of a tie, the winner is decided, in order, by: more favour won on Twelfth Night, then the
+In case of a tie, the winner is decided, in order, by: more favour won on the Reckoning, then the
 higher pledge that night, then the higher combined rank of the four errands sent that night.
 
 > Because the end is fixed and known, the last two or three nights are played differently from the
 > first: a noble behind on favour must gamble, and a noble ahead can afford to promise nothing and
 > simply survive.
+
+## Other player counts
+
+The app seats four. At a table the game takes three to six, and the whole deck is dealt at every
+count. `SETUPS` in [`js/rules.js`](js/rules.js) holds everything that changes.
+
+| Players | 3 | 4 | 5 | 6 |
+| --- | ---: | ---: | ---: | ---: |
+| Cards dealt to each | 20 | 15 | 12 | 10 |
+| Errands sent | 5 | 4 | 3 | 2 |
+| Audiences | 15 | 11 | 9 | 8 |
+| Nights | 6 | 8 | 10 | 12 |
+| Fool's errand kept | +10 | +8 | +6 | +4 |
+
+With six, eight audiences are played but the highest possible pledge is 6.
+
+| Pledges kept, by players | 3 | 4 | 5 | 6 |
+| --- | :---: | :---: | :---: | :---: |
+| Fools | 0 | 0 | 0 | 0–1 |
+| Merchants | 1 | 1 | 1 | 2 |
+| Lovers | 2 | 2 | 2 | 3 |
+| Assassins | 3 | 3 | 3 | 4 |
+| No Sway | – | 4 | 4–5 | 5–6 |
+
+Whispers left in the box: The Understudy and The Modest with three; Blackmailed, The Debtor, Never
+in Doubt and In Another's Pay with five or six.
 
 ## The Whispers — optional
 
@@ -193,6 +219,9 @@ each eligible noble may look at their own hand and choose to take one or go with
 **The court does not confide in whoever is winning.** Only a noble whose favour is *strictly less*
 than the highest at the table may take one. On the first night everyone is level, so nobody is
 offered a word at all.
+
+A noble **10 or more behind** the highest who takes a Whisper takes **two**, reads both and must
+**keep one**. The other goes under the deck, unseen.
 
 Taking one **costs nothing**, but it is taken **unread** — you decide on the strength of your hand,
 not on the word you are about to get. Its contents stay **private** until the night ends. *That* a
@@ -211,11 +240,11 @@ score the night as though you had gone without one. A demand your hand cannot me
 
 | Whisper | What it does | Signed |
 | --- | --- | --- |
-| **Blackmailed** | At least two Assassins must go out. Keep your pledge for **+6**. | A hand you do not know |
-| **Sworn to Silence** | No Assassin may go out. Keep your pledge for **+4**. | The Chapel |
-| **The Smitten** | No Lover may go out. Keep your pledge for **+5**. | A Lover |
-| **Sworn to the Ledger** | No Merchant may go out. Keep your pledge for **+5**. | The Treasury |
-| **The Audited** | Send three Merchants and one Fool, which pledges exactly 2. Keep it for **+6**. | The Treasury |
+| **Blackmailed** | At least two of your errands must be Assassins. Keep your pledge for **+6**. | A hand you do not know |
+| **Sworn to Silence** | None of your errands may be Assassins. Keep your pledge for **+4**. | The Chapel |
+| **The Smitten** | None of your errands may be Lovers. Keep your pledge for **+5**. | A Lover |
+| **Sworn to the Ledger** | None of your errands may be Merchants. Keep your pledge for **+5**. | The Treasury |
+| **The Audited** | One of your errands must be a Fool and the rest Merchants. Keep your pledge for **+6**. | The Treasury |
 | **The Debtor** | A kept pledge of 2 or fewer earns nothing; keep 3 or more for **+5**. | The Treasury |
 | **All or Nothing** | Keep your pledge for **double favour**. Break it and the night is worth **−1** for every audience off it. | The Court |
 | **The Bold** | **+4** if no noble pledges more than you. | The Monarch |
@@ -284,6 +313,17 @@ cards — they pledge by valuing their own hand and play by tracking what has al
 
 ## The printed edition
 
+The current edition is `print/printing files/v3/`: sixty agents and a back, twenty-two Whispers and a
+back, a two-sided quick-reference card (one a player), the playing mat, and the rulebook.
+
+```bash
+npm run cards      # 84 card faces -> printing files/v3
+npm run rulebook   # the twelve-page rulebook, as pages and as a fold-and-staple booklet
+```
+
+The [rulebook](print/rulebook/build.js) replaces the three leaves described below, which still build
+but cover four players only. The mat is made by [`print/mat/make-mat.py`](print/mat/make-mat.py).
+
 `print/` holds print-ready sheets for playing this at a table. Open
 [`print/index.html`](print/index.html) and print at 100% scale with margins set to none.
 
@@ -297,8 +337,8 @@ Three **boxed-game leaves** are built separately, each 8.5″ × 5.5″ and prin
 
 | Leaf | What it is |
 | --- | --- |
-| `fools-court-rules.pdf` | Sections 1–8, three columns a side |
-| `fools-court-whispers.pdf` | Sections 9 and 10: the Whisper rule and all twenty-two words |
+| `fools-court-rules.pdf` | Sections 1–9, three columns a side |
+| `fools-court-whispers.pdf` | Sections 10 and 11: the Whisper rule and all twenty-two words |
 | `fools-court-scoring.pdf` | **Favour at a glance** — favour for every pledge against every number of audiences won, with the rule it came from overleaf |
 
 ```bash
@@ -332,7 +372,7 @@ footer device. Card backs are plum with a woven diagonal and a gold border, and 
 npm test
 ```
 
-**5,736 assertions**: the deck's shape and its unique card names, the favour table row by row, ties
+**About 4,100 assertions**: the deck's shape and its unique card names, the favour table row by row, ties
 to the last card played, the pledge clamp, the Fool's errand against the hollow promise, who takes
 an audience under every sway, answering in kind, the sway ladder, the tie-breakers, all twenty-two
 Whispers in isolation, the rulebook prose rendering with no unresolved cross-references, a full
@@ -367,7 +407,7 @@ the field, and carries a standard deviation of **4.78** against **3.63** — a m
 and a large one in variance, which is what a noble who is behind actually needs. They ignore a
 demand on about **5.5%** of the nights they are given one.
 
-A season is always twelve nights, which runs about twenty minutes.
+A season is always eight nights.
 
 ## A note on adding your own Whisper
 

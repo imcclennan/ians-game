@@ -102,14 +102,16 @@
       Cards.SUIT_ROLE_PLURAL[suit] + '</b></span>';
   }
 
-  /** The twelfth is Twelfth Night, when the Fool presides and the books close. */
+  const LAST_NIGHT = Rules.LAST_NIGHT.charAt(0).toUpperCase() + Rules.LAST_NIGHT.slice(1);
+
+  /** The last night of a season is the Reckoning, when the ledger closes. */
   function nightName(number) {
-    return number === Rules.SEASON_LENGTH ? 'Twelfth Night' : 'Night';
+    return number === Rules.SEASON_LENGTH ? LAST_NIGHT : 'Night';
   }
 
-  /** "Night 4" or, for the last of them, "Twelfth Night". */
+  /** "Night 4" or, for the last of them, "The Reckoning". */
   function nightLabel(number) {
-    return number === Rules.SEASON_LENGTH ? 'Twelfth Night' : 'Night ' + number;
+    return number === Rules.SEASON_LENGTH ? LAST_NIGHT : 'Night ' + number;
   }
 
   /**
@@ -180,7 +182,7 @@
       parts.push(chip('Audience', state.trickNumber + ' of ' + Rules.TRICKS_PER_HAND));
     }
     dom.meta.innerHTML = parts.join('');
-    dom.targetNote.textContent = 'over twelve nights';
+    dom.targetNote.textContent = 'over ' + state.seasonLength + ' nights';
   }
 
   function renderSeat(seat) {
@@ -324,14 +326,31 @@
     const player = state.players[Engine.HUMAN];
     dom.handActions.innerHTML = '';
 
+    if (state.phase === 'whisperOffer' && player.whisperChoice) {
+      player.whisperChoice.forEach((whisper, index) => {
+        const keep = document.createElement('button');
+        keep.type = 'button';
+        keep.className = 'btn';
+        keep.dataset.keep = String(index);
+        keep.textContent = 'Keep ' + whisper.name;
+        dom.handActions.appendChild(keep);
+      });
+      const note = document.createElement('span');
+      note.className = 'bid-readout';
+      note.innerHTML = '<span class="sum">the other goes back under the deck, unseen</span>';
+      dom.handActions.appendChild(note);
+      return;
+    }
+
     if (state.phase === 'whisperOffer') {
       const allowed = Engine.mayTakeWhisper(state, Engine.HUMAN);
+      const two = Engine.whispersFor(state, Engine.HUMAN) === 2;
 
       const take = document.createElement('button');
       take.type = 'button';
       take.className = 'btn';
       take.id = 'take-whisper';
-      take.textContent = 'Take a Whisper';
+      take.textContent = two ? 'Take two Whispers' : 'Take a Whisper';
       take.disabled = !allowed;
       dom.handActions.appendChild(take);
 
@@ -346,7 +365,9 @@
       note.className = 'bid-readout';
       note.innerHTML = allowed
         ? '<span class="sum">' + state.whisperPool.length +
-          ' words sealed &middot; you will not know which you have until you take it</span>'
+          ' words sealed &middot; ' + (two
+            ? 'you are ' + Rules.SECOND_WHISPER_GAP + ' or more behind, so you read two and keep one'
+            : 'you will not know which you have until you take it') + '</span>'
         : '<span class="sum">' + (state.handNumber === 1
             ? 'The court is level, so the monarch confides in no one tonight.'
             : 'The monarch does not confide in whoever is winning.') + '</span>';
@@ -421,6 +442,12 @@
 
   function renderPrompt() {
     const player = state.players[Engine.HUMAN];
+
+    if (state.phase === 'whisperOffer' && player.whisperChoice) {
+      dom.prompt.innerHTML = 'Two <b>Whispers</b> reach you. Keep one. ' +
+        '<span class="hint">You must keep one of them. Nobody else sees either.</span>';
+      return;
+    }
 
     if (state.phase === 'whisperOffer') {
       if (!Engine.mayTakeWhisper(state, Engine.HUMAN)) {
@@ -506,6 +533,15 @@
     const player = state.players[Engine.HUMAN];
     const whisper = player.whisper;
 
+    if (player.whisperChoice) {
+      dom.whisperBox.hidden = false;
+      dom.whisperBox.innerHTML = '<h2>Keep one of two</h2>' +
+        player.whisperChoice.map((word) => '<p class="whisper-name">' + word.name + '</p>' +
+          '<p class="whisper-line">' + word.line + '</p>' +
+          (word.burden ? '<p class="fine">A burden.</p>' : '')).join('');
+      return;
+    }
+
     if (!whisper) {
       dom.whisperBox.hidden = true;
       dom.whisperBox.innerHTML = '';
@@ -518,7 +554,7 @@
       ? '<p class="whisper-demand">Tonight, ' + whisper.demand + '.</p>'
       : '';
     const waived = whisper.demand && !bound
-      ? '<p class="whisper-demand waived">You hold none, so the demand is waived.</p>'
+      ? '<p class="whisper-demand waived">Your hand cannot meet it, so the demand is waived.</p>'
       : '';
 
     dom.whisperBox.innerHTML =
@@ -697,9 +733,23 @@
     if (state.phase !== 'whisperOffer') return;
     if (take && Engine.mayTakeWhisper(state, Engine.HUMAN)) {
       Engine.takeWhisper(state, Engine.HUMAN);
+      if (state.players[Engine.HUMAN].whisperChoice) {
+        render();   // two words to read before the night can go on
+        return;
+      }
     } else {
       Engine.refuseWhisper(state, Engine.HUMAN);
     }
+    settleWhispers();
+  }
+
+  function keepWhisper(index) {
+    if (state.phase !== 'whisperOffer') return;
+    Engine.keepWhisper(state, Engine.HUMAN, index);
+    settleWhispers();
+  }
+
+  function settleWhispers() {
     Engine.resolveComputerWhispers(state);
     Engine.beginBidding(state);
     render();
@@ -798,7 +848,8 @@
   });
 
   dom.handActions.addEventListener('click', (event) => {
-    if (event.target.id === 'take-whisper') answerWhisper(true);
+    if (event.target.dataset.keep) keepWhisper(Number(event.target.dataset.keep));
+    else if (event.target.id === 'take-whisper') answerWhisper(true);
     else if (event.target.id === 'refuse-whisper') answerWhisper(false);
   });
 

@@ -169,6 +169,11 @@
    * of the hand it leaves behind.
    */
   function chooseBidCards(hand, trump, aggression, whisper) {
+    return bestErrands(hand, trump, aggression, whisper).cards;
+  }
+
+  /** The errands that suit this hand best, and how badly they still fit it. */
+  function bestErrands(hand, trump, aggression, whisper) {
     const bias = aggression || 1;
     // Heeding a demand is worth roughly what the word pays for it, so a noble
     // weighs disobedience rather than being forbidden it.
@@ -205,7 +210,34 @@
       const candidate = { cards: combo, bid: bid, cost: cost + (disobeys ? defiance : 0) };
       if (!best || candidate.cost < best.cost) best = candidate;
     }
-    return best.cards;
+    return best;
+  }
+
+  // What each word is worth to whoever holds it, in favour a night, measured
+  // by dealing it to one noble in thousands of four-handed nights. Used only to
+  // choose between two words already in hand.
+  const WORTH = {
+    blackmailed: 1.4, silenced: 1.2, smitten: 1.5, ledger: 2.1, audited: 1.7,
+    debtor: 1.2, allOrNothing: 1.3, bold: 2.5, kingmaker: 2.5, favourite: 1.6,
+    wallflower: 1.6, swornToFool: 1.7, twin: 2.3, modest: 2.0, understudy: -0.1,
+    saboteur: -1.1, watched: -0.1, marked: -1.3, outOfFavour: -1.4, optimist: -1.5,
+    beggar: -0.6, duellist: -1.3
+  };
+
+  /**
+   * Which of two words to keep: 0 or 1. Each is worth what it usually pays,
+   * less whatever its demand would cost this particular hand to meet.
+   */
+  function pickWhisper(hand, trump, aggression, words) {
+    const free = bestErrands(hand, trump, aggression, null).cost;
+    const worth = words.map((whisper) => {
+      let value = WORTH[whisper.id] || 0;
+      if (Whispers.restrictsErrands(whisper) && Whispers.canSatisfy(whisper, hand)) {
+        value -= 2 * Math.max(0, bestErrands(hand, trump, aggression, whisper).cost - free);
+      }
+      return value;
+    });
+    return worth[1] > worth[0] ? 1 : 0;
   }
 
   // --- card play -----------------------------------------------------------
@@ -375,6 +407,7 @@
     bidCombos: bidCombos,
     wantsWhisper: wantsWhisper,
     chooseBidCards: chooseBidCards,
+    pickWhisper: pickWhisper,
     chooseCard: chooseCard,
     isTopOutstanding: isTopOutstanding
   };

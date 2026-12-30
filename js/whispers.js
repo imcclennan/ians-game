@@ -1,7 +1,7 @@
 /*
  * whispers.js - the monarch's private word to each noble.
  *
- * At the start of every night each noble is handed one Whisper, face down.
+ * At the start of every night a noble who is behind may take a Whisper, face down.
  * It bends how their favour is counted, or what they are permitted to promise,
  * and nobody else learns of it until the night is over. Reading the table --
  * who pledged oddly, who is ducking audiences they could plainly win -- is the
@@ -69,16 +69,16 @@
 
   const WHISPERS = [
 
-    // --- what you may send --------------------------------------------------
+    // --- conditions on your errands --------------------------------------------------
 
     {
       id: 'blackmailed',
       name: 'Blackmailed',
       signed: 'A hand you do not know',
-      line: 'At least two Assassins must go out. Keep your pledge for +6.',
+      line: 'At least two of your errands must be Assassins. Keep your pledge for +6.',
       detail: 'Someone at court holds a letter in your handwriting. Two blades go out ' +
         'tonight, or it reaches the monarch by morning.',
-      demand: 'at least two Assassins must go out',
+      demand: 'at least two of your errands must be Assassins',
       permits: (cards) => suitOf(cards, 'S').length >= 2,
       satisfiable: (hand) => suitOf(hand, 'S').length >= 2,
       adjust: (favour, row) => (kept(row) ? favour + 6 : favour)
@@ -87,10 +87,10 @@
       id: 'silenced',
       name: 'Sworn to Silence',
       signed: 'The Chapel',
-      line: 'No Assassin may go out. Keep your pledge for +4.',
+      line: 'None of your errands may be Assassins. Keep your pledge for +4.',
       detail: 'You knelt in the chapel at dawn and swore off blood for the night. The chapel ' +
         'has ears.',
-      demand: 'no Assassin may go out',
+      demand: 'none of your errands may be Assassins',
       allows: (card) => card.suit !== 'S',
       satisfiable: (hand) => hand.length - suitOf(hand, 'S').length >= errands(),
       adjust: (favour, row) => (kept(row) ? favour + 4 : favour)
@@ -99,10 +99,10 @@
       id: 'smitten',
       name: 'The Smitten',
       signed: 'A Lover',
-      line: 'No Lover may go out. Keep your pledge for +5.',
+      line: 'None of your errands may be Lovers. Keep your pledge for +5.',
       detail: 'You will not send them away. Not this night, not for the monarch, not for ' +
         'anything.',
-      demand: 'no Lover may go out',
+      demand: 'none of your errands may be Lovers',
       allows: (card) => card.suit !== 'H',
       satisfiable: (hand) => hand.length - suitOf(hand, 'H').length >= errands(),
       adjust: (favour, row) => (kept(row) ? favour + 5 : favour)
@@ -111,10 +111,10 @@
       id: 'ledger',
       name: 'Sworn to the Ledger',
       signed: 'The Treasury',
-      line: 'No Merchant may go out. Keep your pledge for +5.',
+      line: 'None of your errands may be Merchants. Keep your pledge for +5.',
       detail: 'The books must balance before the season turns, and not one purse of yours is ' +
         'leaving this room until they do.',
-      demand: 'no Merchant may go out',
+      demand: 'none of your errands may be Merchants',
       allows: (card) => card.suit !== 'D',
       satisfiable: (hand) => hand.length - suitOf(hand, 'D').length >= errands(),
       // Holding the Merchants back leaves only Fools, Lovers and Assassins to
@@ -126,18 +126,17 @@
       id: 'audited',
       name: 'The Audited',
       signed: 'The Treasury',
-      // Three purses and one Fool comes to 3 - 1 = 2, the modest, easily landed
-      // promise this word is meant to hand out. Two and two would come to
-      // nothing at all, which is a Fool's errand at eight favour and quite
-      // another card.
-      line: 'Send three Merchants and one Fool, which pledges exactly 2. Keep it for +6.',
-      detail: 'The treasury has been through your books and found them wanting. Three purses ' +
+      // Worded without a count so that it holds however many errands are sent.
+      // With four it comes to 3 - 1 = 2: the modest, easily landed promise
+      // this word is meant to hand out.
+      line: 'One of your errands must be a Fool and the rest Merchants. Keep your pledge for +6.',
+      detail: 'The treasury has been through your books and found them wanting. Your purses ' +
         'go out to be counted, and a Fool goes with them to see that the counting is honest.',
-      demand: 'exactly three Merchants and one Fool must go out',
+      demand: 'one of your errands must be a Fool and the rest Merchants',
       permits: (cards) =>
-        suitOf(cards, 'D').length === 3 && suitOf(cards, 'C').length === 1,
+        suitOf(cards, 'C').length === 1 && suitOf(cards, 'D').length === cards.length - 1,
       satisfiable: (hand) =>
-        suitOf(hand, 'D').length >= 3 && suitOf(hand, 'C').length >= 1,
+        suitOf(hand, 'D').length >= errands() - 1 && suitOf(hand, 'C').length >= 1,
       adjust: (favour, row) => (kept(row) ? favour + 6 : favour)
     },
 
@@ -453,6 +452,12 @@
     return whisper && whisper.pledgeFor ? whisper.pledgeFor(estimate) : estimate;
   }
 
+  /** The words in the deck for a given number of players. */
+  function forPlayers(count) {
+    const out = global.Rules.SETUPS[count].leaveOut;
+    return WHISPERS.filter((whisper) => !out.includes(whisper.id));
+  }
+
   function pledgeCost(whisper, bid) {
     return whisper && whisper.pledgeCost ? whisper.pledgeCost(bid) : 0;
   }
@@ -495,6 +500,7 @@
   global.Whispers = {
     ALL: WHISPERS,
     BY_ID: BY_ID,
+    forPlayers: forPlayers,
     deal: deal,
     allowsCard: allowsCard,
     canSatisfy: canSatisfy,

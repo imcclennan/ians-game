@@ -173,8 +173,8 @@ function playSeason(tally, seed) {
     if (leaderAfterEach[i] !== leaderAfterEach[i - 1]) changes += 1;
   }
   tally.leadChanges.push(changes);
-  // A season still open going into Twelfth Night: whoever led after the
-  // eleventh night was not the one who took it.
+  // A season still open going into the last night: whoever led after the
+  // night before was not the one who took it.
   const beforeLast = leaderAfterEach[leaderAfterEach.length - 2];
   const atEnd = leaderAfterEach[leaderAfterEach.length - 1];
   if (beforeLast !== atEnd) tally.wireFinishes += 1;
@@ -203,7 +203,7 @@ function report(tally) {
     ['Final spread', (t) => mean(t.spreads).toFixed(1)],
     ['Lead changes', (t) => mean(t.leadChanges).toFixed(2)],
     // Named for its own definition: other counts of a close finish will differ.
-    ['Lead taken on Twelfth Night', (t) => pct(t.wireFinishes, t.seasons).toFixed(1) + '%'],
+    ['Lead taken on the last night', (t) => pct(t.wireFinishes, t.seasons).toFixed(1) + '%'],
     ['Sway C / D / H / S / none', (t) => ['C', 'D', 'H', 'S', 'none']
       .map((k) => Math.round(pct(t.sway[k], t.nights))).join(' / ') + ' %'],
     ['Whisper take rate', (t) => pct(t.taken, t.offers).toFixed(1) + '%'],

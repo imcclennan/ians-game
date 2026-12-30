@@ -7,6 +7,8 @@
     "start": "node serve.js",
     "test": "node test/rules.test.js",
     "sheets": "cd print && node rulesheet.js && node check-numbering.js && node fit.js",
+    "rulebook": "cd print/rulebook && node build.js",
+    "cards": "cd print/fools-court-card-source && node build-all.js && python3 finish.py",
     "pdf": "cd print && node rulesheet.js && node check-numbering.js && node fit.js && node mksheets.js"
   },
   "license": "MIT"

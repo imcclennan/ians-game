@@ -6,6 +6,10 @@ const A = require('./art');
 const WM = require('./watermark');
 const { emblem, crown, fleuron, text, block, wrap, r, STYLES, ROLE, PLEDGE } = A;
 
+// The deck's own shape, so a face cannot claim a count the game does not hold.
+require('../../js/cards.js');
+const GameCards = globalThis.Cards;
+
 const W = 700, H = 1200;
 const CX = 350, CY = 600;
 
@@ -355,6 +359,47 @@ const BUILD = {
   }
 };
 
+// ------------------------------------------------------- the errand value ---
+const PALE = '#fbf5e9';
+
+/**
+ * A signed number centred on (x,y). The sign is drawn rather than set, so it
+ * keeps its weight at index size, and it is always there: +3 cannot be read as
+ * a rank of 3.
+ */
+function signedValue(v, x, y, size, fill, font) {
+  const sw = size * 0.34, th = size * 0.105, gap = size * 0.09, dw = size * 0.5;
+  const left = x - (sw + gap + dw) / 2;
+  let s = `<rect x="${r(left)}" y="${r(y - th / 2)}" width="${r(sw)}" height="${r(th)}" fill="${fill}"/>`;
+  if (v > 0) s += `<rect x="${r(left + sw / 2 - th / 2)}" y="${r(y - sw / 2)}" width="${r(th)}" height="${r(sw)}" fill="${fill}"/>`;
+  return s + text(String(Math.abs(v)), left + sw + gap + dw / 2, y + size * 0.35,
+    { font, size, fill, weight: 700 });
+}
+
+/** What a kind promises on an errand, in an envelope. (x,y) is the top centre. */
+function envelope(suit, x, y, ink, font) {
+  const w = 90, h = 84, X = x - w / 2;
+  return `<rect x="${X}" y="${y}" width="${w}" height="${h}" rx="4" fill="${ink}"/>` +
+    `<path d="M${X + 4} ${y + 5} L${x} ${y + 30} L${X + w - 4} ${y + 5}" fill="none" ` +
+    `stroke="${PALE}" stroke-width="2.6" stroke-linejoin="round" opacity="0.9"/>` +
+    signedValue(PLEDGE[suit], x - 2, y + 58, 52, PALE, font);
+}
+
+/**
+ * How many of this agent the deck holds, as pips beside the rank: two to a row,
+ * up to five, as the app draws them.
+ */
+function copyPips(card, ink) {
+  const n = GameCards.copiesOf(card.suit, card.rank), rows = Math.ceil(n / 2);
+  let s = '';
+  for (let k = 0; k < n; k++) {
+    const row = Math.floor(k / 2);
+    s += `<circle cx="${r(165.8 + (k % 2) * 23)}" cy="${r(125.9 + (row - (rows - 1) / 2) * 21.1)}" ` +
+      `r="7.7" fill="${ink}" opacity="0.8"/>`;
+  }
+  return s;
+}
+
 // ------------------------------------------------------------- card faces ---
 /** card = { suit, rank } */
 function faceCommon(card, opt, cfg) {
@@ -373,16 +418,18 @@ function faceCommon(card, opt, cfg) {
   s += cfg.centre || '';
   s += emblem(card.suit, CX, 540, 262, cfg.reverseCentre ? '#eee2c6' : ink, cfg.reverseCentre ? 1 : 0.95);
 
-  // corner indices, top-left and bottom-right
+  // Corner indices, top-left and bottom-right: rank, kind, and the errand value.
+  // The value lives here and nowhere else, because the corner is the only part
+  // of a card that shows in a fanned hand, which is where a pledge is made.
   const corner =
     text(String(card.rank), 100, 158, { font: S.font, size: 92, fill: ink, weight: 700 }) +
-    emblem(card.suit, 100, 224, 64, ink, 1);
+    copyPips(card, ink) +
+    emblem(card.suit, 100, 218, 60, ink, 1) +
+    envelope(card.suit, 106, 264, ink, S.font);
   s += `<g>${corner}</g><g transform="rotate(180 ${CX} ${CY})">${corner}</g>`;
 
   s += text(ROLE[card.suit].toUpperCase(), CX, 858, { font: S.font, size: 42, fill: ink, spacing: 7, weight: 600 });
-  s += `<line x1="212" y1="892" x2="488" y2="892" stroke="${ink}" stroke-width="2" opacity="0.4"/>`;
-  s += text(`ERRAND VALUE ${PLEDGE[card.suit]}`, CX, 932, { font: S.font, size: 24, fill: ink, spacing: 3.4, opacity: 0.72 });
   return doc(s, { bleed, print: printOn, defs: cfg.defs, guides: guidesOn });
 }
 
-module.exports = { BUILD, W, H, CX, CY, FACE, INK, TITLE, SUBTITLE, doc, sheet, mirrored, ring, whisperMotif, faceCommon };
+module.exports = { BUILD, W, H, CX, CY, FACE, INK, TITLE, SUBTITLE, doc, sheet, mirrored, ring, whisperMotif, faceCommon, envelope };

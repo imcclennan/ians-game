@@ -96,6 +96,47 @@
       '</table>';
   }
 
+  const COUNTS = Object.keys(Rules.SETUPS).map(Number);
+
+  /** One row per thing that changes, one column per number of players. */
+  function countTable(heading, rows) {
+    return '<table class="rule-table">' +
+      '<tr><th class="left">' + heading + '</th>' +
+      COUNTS.map((count) => '<th>' + count + '</th>').join('') + '</tr>' +
+      rows.map(([label, cell]) => '<tr><td class="left">' + label + '</td>' +
+        COUNTS.map((count) => '<td>' + cell(Rules.SETUPS[count]) + '</td>').join('') +
+        '</tr>').join('') +
+      '</table>';
+  }
+
+  function setupTable() {
+    return countTable('Players', [
+      ['Cards dealt to each', (setup) => setup.hand],
+      ['Errands sent', (setup) => setup.errands],
+      ['Audiences', (setup) => setup.audiences],
+      ['Nights in a season', (setup) => setup.nights],
+      ['Fool\u2019s errand kept', (setup) => '+' + setup.foolsErrand]
+    ]);
+  }
+
+  /** How many pledges kept put each kind in sway: "0", "0\u20131", or a dash. */
+  function swayRange(setup, suit) {
+    const made = setup.sway.map((held, n) => (held === suit ? n : -1)).filter((n) => n >= 0);
+    if (!made.length) return '\u2013';
+    return made.length === 1 ? String(made[0]) : made[0] + '\u2013' + made[made.length - 1];
+  }
+
+  function swayByCountTable() {
+    return countTable('Pledges kept, by players',
+      ['C', 'D', 'H', 'S', null].map((suit) => [agent(suit), (setup) => swayRange(setup, suit)]));
+  }
+
+  /** "The Understudy and The Modest": the Whispers left out at one count. */
+  function leftOut(count) {
+    const names = Rules.SETUPS[count].leaveOut.map((id) => Whispers.BY_ID[id].name);
+    return names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1];
+  }
+
   function whisperTable() {
     return '<table class="rule-table whisper-table">' +
       '<tr><th class="left">Whisper</th><th class="left">Effect</th></tr>' +
@@ -284,19 +325,37 @@
       title: 'Winning the season',
       html:
         '<p>A season is exactly <strong>' + Rules.SEASON_LENGTH +
-        ' nights</strong> long, so every noble will have been steward exactly three nights. ' +
-        'The last of them is <strong>Twelfth Night</strong>.</p>' +
-        '<p>The noble with the most favour after Twelfth Night wins.</p>' +
+        ' nights</strong> long, so every noble will have been steward exactly twice. ' +
+        'The last of them is <strong>' + Rules.LAST_NIGHT + '</strong>.</p>' +
+        '<p>The noble with the most favour after the Reckoning wins.</p>' +
         '<p>Should two or more nobles finish level on favour, the season is ' +
         'decided in favour of whichever of them, in order:</p>' +
         '<ol>' +
-        '<li>won more favour on Twelfth Night;</li>' +
-        '<li>made the higher pledge on Twelfth Night;</li>' +
-        '<li>sent out the four errands of the higher combined rank on Twelfth Night.</li>' +
+        '<li>won more favour on the Reckoning;</li>' +
+        '<li>made the higher pledge on the Reckoning;</li>' +
+        '<li>sent out the four errands of the higher combined rank on the Reckoning.</li>' +
         '</ol>' +
         '<p class="rule-note">Because the end is fixed and known, the last two or three nights ' +
         'are played differently from the first: a noble behind on favour must gamble, and a ' +
         'noble ahead can afford to promise nothing and simply survive.</p>'
+    },
+    {
+      id: 'rule-players',
+      title: 'Other player counts',
+      html:
+        '<p>The rules above are for four. With three, five or six players the whole deck is ' +
+        'still dealt, and only these things change.</p>' +
+        setupTable() +
+        '<p>A <strong>Fool\u2019s errand</strong> means every errand sent is a Fool, however ' +
+        'many are sent.</p>' +
+        '<p><strong>Six players:</strong> ' + Rules.SETUPS[6].audiences + ' audiences are ' +
+        'played, but the highest possible pledge is ' + Rules.SETUPS[6].highestPledge + '.</p>' +
+        '<p>Sway is set by the number of pledges kept the night before.</p>' +
+        swayByCountTable() +
+        '<p>With three players, No Sway comes up only on the first night.</p>' +
+        '<p>If you are playing with the Whispers, leave some in the box. ' +
+        '<strong>Three players:</strong> ' + leftOut(3) + '. ' +
+        '<strong>Five or six players:</strong> ' + leftOut(5) + '.</p>'
     },
     {
       id: 'rule-whispers',
@@ -316,6 +375,10 @@
         'whose favour is <em>strictly less</em> than the highest at the table may take one. On ' +
         'the first night of a season the whole court is level, so nobody is offered a ' +
         'word at all.</p>' +
+        '<p>A noble <strong>' + Rules.SECOND_WHISPER_GAP + ' or more behind</strong> the highest ' +
+        'who chooses to take a Whisper takes <strong>two</strong>, reads both, and must ' +
+        '<strong>keep one</strong>. The other goes to the bottom of the deck, face down and ' +
+        'unseen by anyone else.</p>' +
         '<p>Taking one <strong>costs nothing</strong>, but it is taken ' +
         '<strong>unread</strong>: a noble decides on the strength of their hand alone, not on ' +
         'the word they are about to receive.</p>' +
@@ -385,6 +448,10 @@
     whisperTable: whisperTable,
     compositionTable: compositionTable,
     favourTable: favourTable,
+    setupTable: setupTable,
+    swayByCountTable: swayByCountTable,
+    swayRange: swayRange,
+    leftOut: leftOut,
     INK: INK,
     FACE: FACE,
     MARK: MARK,
