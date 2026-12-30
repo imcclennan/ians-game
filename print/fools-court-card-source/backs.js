@@ -1,6 +1,7 @@
 /*
- * backs.js — the two woven card backs. Each reads the same either way up, so a
- * turned card gives nothing away: the lower half is the upper half rotated.
+ * backs.js — the two woven card backs. The lower half of each is the upper half
+ * rotated, so a turned card looks the same, except for the title across the
+ * agents' back, which reads one way up as it did on the second edition.
  */
 const { text, emblem, fleuron, r } = require('./art');
 const { doc, sheet, W, H, CX, CY } = require('./cards');
