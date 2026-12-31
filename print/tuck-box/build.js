@@ -69,9 +69,9 @@ const art =
   seal('C', mid(L), 556, 17) + seal('S', mid(R), 556, 17) +
   // Back
   plaque(B[0] + 10.5, 511, B[1] - B[0] - 21, 69) +
-  text('A trick-taking game of promises', k, 526.5, 8.7, OX, 'Lora') + text('for three to six players', k, 537.5, 8.7, OX, 'Lora') +
-  `<path d="M${k - 34} 544.4H${k + 34}" stroke="${GOLD}" stroke-width=".7"/>` +
-  text('Designed and created by', k, 555, 7.6, OX, 'Lora') + text('Ian McClennan', k, 569.5, 13, OX) +
+  text('A trick-taking game of promises', k, 529.5, 8.9, OX, 'Lora') + text('for three to six players', k, 541, 8.9, OX, 'Lora') +
+  `<path d="M${k - 34} 549H${k + 34}" stroke="${GOLD}" stroke-width=".7"/>` +
+  text('Designed and created by', k, 559.8, 7.6, OX, 'Lora') + text('Ian McClennan', k, 569.3, 6.6, OX) +
   // Top and base
   lid(F, TOP) + text("The Fool's Court", f, 294, 14.6, OX) + four(f, 315, 24, 13) + lid(B, BASE) + four(k, mid(BASE), 30, 20);
 
