@@ -314,11 +314,13 @@ cards — they pledge by valuing their own hand and play by tracking what has al
 ## The printed edition
 
 The current edition is `print/printing files/v4/`, with every card at bridge size (2.25 x 3.5 in): sixty agents and a back, twenty-two Whispers and a
-back, a two-sided quick-reference card (one a player), the playing mat, and the rulebook.
+back, a two-sided quick-reference card (one a player), the playing mat, the rulebook,
+and a tuck box for the 88 cards.
 
 ```bash
 npm run cards      # 84 faces and 2 backs -> printing files/v4
 npm run rulebook   # the twelve-page rulebook, as pages and as a fold-and-staple booklet
+npm run tuckbox    # the tuck box, placed on PrinterStudio's Bridge29_5mm template
 ```
 
 The [rulebook](print/rulebook/build.js) replaces the three leaves described below, which still build
